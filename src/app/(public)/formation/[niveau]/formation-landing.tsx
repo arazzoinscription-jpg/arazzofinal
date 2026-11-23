@@ -220,7 +220,18 @@ export default function FormationLanding({ data, textes }: {
       const req = p.get("req");
       if (req) { setLeadId(req); setEtape("pay"); setAPaye(true); }
       if (p.get("methode") === "fiche") setMethode("delivery");
+      // 🔗 23/11 : lien envoyé en DM « …?lang=ar&code=FLASH-XXXX » → page en arabe, code déjà écrit ET appliqué
+      // (prix remisé affiché) : la personne n'a rien à taper ; on descend directement au formulaire.
+      const lang = p.get("lang");
+      if (lang === "ar" || lang === "fr") setLangue(lang);
+      const code = (p.get("code") ?? "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);
+      if (code) {
+        setCoupon(code);
+        verifierCoupon(code);
+        window.setTimeout(() => document.getElementById("pl-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+      }
     } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Prix numérique (pour la remise du coupon et la valeur d'achat).
@@ -348,8 +359,8 @@ export default function FormationLanding({ data, textes }: {
   }
 
   // Vérifie le code promo (moteur OS) et affiche la remise + le total AVANT de valider.
-  async function verifierCoupon() {
-    const code = coupon.trim();
+  async function verifierCoupon(codeDuLien?: unknown) {
+    const code = (typeof codeDuLien === "string" ? codeDuLien : coupon).trim();
     if (!code) return;
     setCouponBusy(true); setCouponInfo(null);
     try {

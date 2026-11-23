@@ -16,7 +16,7 @@ import { isRtl, type Lang } from "@/lib/store-i18n";
 const T = {
   fr: {
     home: "Accueil Arazzo", title: "Bon retour parmi nous", subtitle: "Connectez-vous à votre espace de couture.",
-    emailPh: "vous@exemple.com", pwdPh: "Mot de passe", forgot: "Mot de passe oublié ?",
+    emailPh: "E-mail ou numéro de téléphone", pwdPh: "Mot de passe", forgot: "Mot de passe oublié ?",
     signIn: "Se connecter", signingIn: "Connexion…", or: "ou", magic: "Recevoir un lien magique",
     noAccount: "Pas encore de compte ?", register: "S'inscrire",
     errCreds: "Email ou mot de passe incorrect.", errEmail: "Veuillez saisir votre email.",
@@ -26,7 +26,7 @@ const T = {
   },
   ar: {
     home: "الصفحة الرئيسية", title: "مرحبًا بعودتك", subtitle: "سجّلي الدخول إلى مساحتك للخياطة.",
-    emailPh: "you@example.com", pwdPh: "كلمة المرور", forgot: "هل نسيت كلمة المرور؟",
+    emailPh: "الإيميل ولا رقم الهاتف", pwdPh: "كلمة المرور", forgot: "هل نسيت كلمة المرور؟",
     signIn: "تسجيل الدخول", signingIn: "جارٍ الدخول…", or: "أو", magic: "استلام رابط سحري",
     noAccount: "ليس لديك حساب؟", register: "إنشاء حساب",
     errCreds: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", errEmail: "يرجى إدخال بريدك الإلكتروني.",
@@ -36,7 +36,7 @@ const T = {
   },
   en: {
     home: "Arazzo home", title: "Welcome back", subtitle: "Sign in to your couture space.",
-    emailPh: "you@example.com", pwdPh: "Password", forgot: "Forgot password?",
+    emailPh: "Email or phone number", pwdPh: "Password", forgot: "Forgot password?",
     signIn: "Sign in", signingIn: "Signing in…", or: "or", magic: "Get a magic link",
     noAccount: "No account yet?", register: "Sign up",
     errCreds: "Wrong email or password.", errEmail: "Please enter your email.",
@@ -45,6 +45,21 @@ const T = {
     back: "← Back to sign in", show: "Show password", hide: "Hide password",
   },
 } as const;
+
+/**
+ * 📱 23/11 : les élèves inscrites PAR MESSAGE (Instagram / Facebook) sans e-mail ont un compte au nom de leur
+ * numéro (« 0555123456@tel.formation-arazzo.store », créé par l'OS) : elles se connectent en tapant juste leur
+ * numéro. Un e-mail reste un e-mail.
+ */
+export function identifiantVersEmail(saisie: string): string {
+  const s = String(saisie ?? "").trim();
+  if (s.includes("@")) return s.toLowerCase();
+  let chiffres = s.replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/\D/g, "");
+  if (chiffres.startsWith("00213")) chiffres = `0${chiffres.slice(5)}`;
+  else if (chiffres.startsWith("213")) chiffres = `0${chiffres.slice(3)}`;
+  else if (chiffres.length === 9) chiffres = `0${chiffres}`;
+  return /^0[5-7]\d{8}$/.test(chiffres) ? `${chiffres}@tel.formation-arazzo.store` : s;
+}
 
 export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
   const t = T[lang];
@@ -65,6 +80,8 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
     // Lien de l'e-mail d'accès (« Accéder à ma formation ») : l'e-mail est déjà rempli, il reste le mot de passe.
     const prerempli = (new URLSearchParams(window.location.search).get("email") ?? "").replace(/\s+/g, "").slice(0, 200);
     if (prerempli.includes("@")) setEmail(prerempli);
+    const tel = (new URLSearchParams(window.location.search).get("tel") ?? "").replace(/[^\d+]/g, "").slice(0, 20);
+    if (tel) setEmail(tel);
     if (new URLSearchParams(window.location.search).get("error") === "autre_appareil") {
       setNotice(t.otherDevice);
     }
@@ -81,7 +98,7 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
     if (!humain.ok) { setError(humain.erreur); setLoading(false); return; }
 
     const supabase = createClient();
-    const mail = email.trim();
+    const mail = identifiantVersEmail(email);
     let { error } = await supabase.auth.signInWithPassword({ email: mail, password });
     // Mot de passe COLLÉ depuis l'e-mail d'accès : certaines messageries y glissent des espaces ou un retour à la
     // ligne (mot de passe coupé en deux). Refusé tel quel → on réessaie une fois sans ces espaces.
@@ -93,8 +110,8 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
     // Compte « non confirmé » (ancienne inscription bloquée) → on confirme
     // automatiquement puis on retente. Le mot de passe est revalidé à la 2ᵉ tentative.
     if (error && /confirm/i.test(error.message)) {
-      const r = await confirmAccountByEmail(email);
-      if (r.ok) ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+      const r = await confirmAccountByEmail(mail);
+      if (r.ok) ({ error } = await supabase.auth.signInWithPassword({ email: mail, password }));
     }
 
     if (error) {
@@ -181,8 +198,8 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
           <form onSubmit={handleLogin} className="w-full flex flex-col gap-3">
             <div className="relative">
               <span className="absolute start-3 top-1/2 -translate-y-1/2 text-violet-950/35"><Mail className="w-4 h-4" /></span>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
-                placeholder={t.emailPh} autoComplete="email" className={inputCls} />
+              <input type="text" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required
+                placeholder={t.emailPh} autoComplete="username" autoCapitalize="none" className={inputCls} />
             </div>
 
             <div className="relative">
