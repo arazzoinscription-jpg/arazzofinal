@@ -43,7 +43,9 @@ export function PwaBackButton({ toujours = false }: { toujours?: boolean } = {})
     let memeSite = false;
     try { memeSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin; } catch { /* référent illisible */ }
     if (memeSite && window.history.length > 1) router.back();
-    else router.push(pathname === "/offres" ? "/" : "/offres");
+    // 🧵 Machines : une machine → le catalogue ; le catalogue → l'accueil.
+    else if (pathname.startsWith("/machines/")) router.push("/machines");
+    else router.push(pathname === "/offres" || pathname === "/machines" ? "/" : "/offres");
   }
 
   return (
