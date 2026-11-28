@@ -117,7 +117,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
           </div>
 
           {/* ── Nav desktop ── */}
-          <div className="hidden md:flex items-center gap-7 lg:gap-9">
+          <div className="hidden xl:flex items-center gap-7 2xl:gap-9">
             {links.map((l) => {
               const active = isActive(l.href);
               return (
@@ -126,7 +126,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
                     <Link
                       href={l.href}
                       aria-current={active ? "page" : undefined}
-                      className={`font-dm font-medium text-[15px] transition-colors ${
+                      className={`font-dm font-medium text-[15px] whitespace-nowrap transition-colors ${
                         active ? "text-orange-600" : onLight ? "text-violet-950/80 dark:text-white/85 hover:text-orange-600 dark:hover:text-orange-300" : "text-white/90 drop-shadow hover:text-orange-300"
                       }`}
                     >
@@ -144,7 +144,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
           </div>
 
           {/* ── Actions desktop ── */}
-          <motion.div variants={itemV} className="hidden md:flex items-center gap-3">
+          <motion.div variants={itemV} className="hidden xl:flex items-center gap-3">
             <CartIcon scrolled={onLight} />
             <LangSwitcherPublic current={lang} scrolled={onLight} />
             <ThemeToggle />
@@ -175,7 +175,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
           </motion.div>
 
           {/* ── Mobile : panier + burger ── */}
-          <motion.div variants={itemV} className="md:hidden flex items-center gap-3">
+          <motion.div variants={itemV} className="xl:hidden flex items-center gap-3">
             <CartIcon scrolled={onLight} />
             <button onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}
               className="relative flex flex-col items-center justify-center gap-1.5 w-10 h-10 rounded-xl">
@@ -198,7 +198,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
               initial="hidden"
               animate="show"
               exit="exit"
-              className="md:hidden absolute top-full inset-x-0 mx-3 mt-2 origin-top rounded-2xl bg-white/95 dark:bg-[#15102b]/95 backdrop-blur-xl border border-cream-200 dark:border-white/10 shadow-2xl overflow-hidden"
+              className="xl:hidden absolute top-full inset-x-0 mx-3 mt-2 origin-top rounded-2xl bg-white/95 dark:bg-[#15102b]/95 backdrop-blur-xl border border-cream-200 dark:border-white/10 shadow-2xl overflow-hidden"
             >
               <div className="flex flex-col p-3">
                 {links.map((l, i) => (
