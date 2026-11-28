@@ -56,6 +56,7 @@ export function Navbar({ lang = "fr", solid = true, retourToujours = false }: { 
     { href: "/formations", label: t.formations },
     { href: "/patrons", label: t.patrons },
     { href: "/boutique", label: t.boutique },
+    { href: "/machines", label: t.machines },
     { href: "/offres", label: t.offre },
     { href: "/a-propos", label: t.apropos },
   ];
