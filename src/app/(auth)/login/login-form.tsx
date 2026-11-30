@@ -58,7 +58,13 @@ export function identifiantVersEmail(saisie: string): string {
   if (chiffres.startsWith("00213")) chiffres = `0${chiffres.slice(5)}`;
   else if (chiffres.startsWith("213")) chiffres = `0${chiffres.slice(3)}`;
   else if (chiffres.length === 9) chiffres = `0${chiffres}`;
-  return /^0[5-7]\d{8}$/.test(chiffres) ? `${chiffres}@tel.formation-arazzo.store` : s;
+  if (/^0[5-7]\d{8}$/.test(chiffres)) return `${chiffres}@tel.formation-arazzo.store`;
+  // 🌍 30/11 : numéro ÉTRANGER (« +974 33217300 », « 0097433217300 ») — compte créé par l'OS au format « +97433217300@… ».
+  const inter = chiffres.replace(/^00/, "");
+  if ((/^\s*(\+|00)/.test(s) || inter.length >= 10) && inter.length >= 8 && inter.length <= 15 && !inter.startsWith("0")) {
+    return `+${inter}@tel.formation-arazzo.store`;
+  }
+  return s;
 }
 
 export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
