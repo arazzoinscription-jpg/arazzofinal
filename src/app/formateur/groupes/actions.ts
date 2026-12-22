@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidWhatsAppGroupLink } from "@/lib/whatsapp";
 import { isFormateur } from "@/lib/roles";
+import { porteeFormatrice } from "@/lib/ecole-serveur";
+import { coursAutorises, voitCetteEleve } from "@/lib/ecole";
+import { lireParIds } from "@/lib/student-care/paginate";
 
 async function requireStaff() {
   const supabase = await createClient();
@@ -102,6 +105,9 @@ export async function addMember(input: z.infer<typeof MemberSchema>) {
   if (!parsed.success) return { ok: false, error: "Données invalides." };
   const { supabase, ok } = await requireStaff();
   if (!ok) return { ok: false, error: "Accès refusé." };
+  // 🎓 Une école n'ajoute que SES élèves.
+  const portee = await porteeFormatrice();
+  if (!portee || !voitCetteEleve(portee.eleves, parsed.data.userId)) return { ok: false, error: "Accès refusé." };
   const { error } = await supabase
     .from("group_members")
     .insert({ group_id: parsed.data.groupId, user_id: parsed.data.userId });
@@ -165,7 +171,10 @@ export async function courseEnrollees(id: string, kind: "course" | "pack" = "cou
   type Inscrit = { id: string; nom: string; email: string; avatar_url: string | null; inscrite_le: string | null };
   if (!ok) return { ok: false, results: [] as Inscrit[] };
   const admin = createAdminClient();
-  const courseIds = await resolveCourseIds(admin, id, kind);
+  // 🎓 Une école ne lit que les inscrites de SES cours.
+  const portee = await porteeFormatrice();
+  if (!portee) return { ok: false, results: [] as Inscrit[] };
+  const courseIds = coursAutorises(await resolveCourseIds(admin, id, kind), portee.cours);
   if (courseIds.length === 0) return { ok: true, results: [] as Inscrit[] };
   const { depuis, avant } = bornesDe(lirePeriode(periode));
   let q = admin.from("enrollments").select("enrolled_at, user:users(id, nom, email, avatar_url)").in("course_id", courseIds);
@@ -189,7 +198,9 @@ export async function addCourseMembers(groupId: string, id: string, kind: "cours
   if (!g || (g.creator_id !== user.id && prof?.role !== "admin")) return { ok: false, error: "Accès refusé." };
 
   const admin = createAdminClient();
-  const courseIds = await resolveCourseIds(admin, id, kind);
+  const portee = await porteeFormatrice();
+  if (!portee) return { ok: false, error: "Accès refusé." };
+  const courseIds = coursAutorises(await resolveCourseIds(admin, id, kind), portee.cours);
   if (courseIds.length === 0) return { ok: true, added: 0 };
   const { depuis, avant } = bornesDe(lirePeriode(periode));
   let qe = admin.from("enrollments").select("user_id").in("course_id", courseIds);
@@ -220,6 +231,21 @@ export async function searchStudents(query: string, periode?: unknown) {
   if (q.length < 2 && !periodeActive(p)) return { ok: true, results: [] };
   const { depuis, avant } = bornesDe(p);
   const admin = createAdminClient();
+  // 🎓 Une école ne cherche que parmi SES élèves (l'équipe Arazzo : toutes, comme avant).
+  const portee = await porteeFormatrice();
+  if (!portee) return { ok: false, error: "Accès refusé.", results: [] };
+  if (portee.eleves !== null) {
+    type Trouvee = { id: string; nom: string | null; email: string | null; avatar_url: string | null; created_at: string };
+    const motif = q.toLowerCase();
+    const lues = await lireParIds<Trouvee>([...portee.eleves], (lot, de, a) => admin
+      .from("users").select("id, nom, email, avatar_url, created_at").in("id", lot).order("id").range(de, a));
+    const gardees = lues
+      .filter((u) => q.length < 2 || `${u.nom ?? ""} ${u.email ?? ""}`.toLowerCase().includes(motif))
+      .filter((u) => (!depuis || u.created_at >= depuis) && (!avant || u.created_at < avant))
+      .sort((x, y) => y.created_at.localeCompare(x.created_at))
+      .slice(0, q.length >= 2 ? 20 : 50);
+    return { ok: true, results: gardees };
+  }
   // Multi-rôles : on cherche sur le TABLEAU `roles` (qui contient toujours 'eleve')
   // au lieu de la colonne `role` (rôle principal) — sinon un élève inscrit dont le
   // rôle principal a changé (ex. patronniste) n'apparaissait pas. Repli sur `role`

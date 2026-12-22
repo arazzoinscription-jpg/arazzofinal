@@ -7,6 +7,8 @@ import { CourseCard } from "@/components/ui/card";
 import { EnrollRequestButton } from "@/components/enrollment/enroll-request-button";
 import { isEnrolledStudent } from "@/lib/is-enrolled-student";
 import { createClient } from "@/lib/supabase/server";
+import { idsFormatricesEcoles } from "@/lib/ecole-serveur";
+import { sansCoursDesEcoles } from "@/lib/ecole";
 import { FormationsGuide } from "./formations-guide";
 import { FormationsHero } from "./formations-hero";
 import { CategoryGrid, type CatItem } from "./category-grid";
@@ -96,7 +98,8 @@ export default async function FormationsPage({ searchParams }: { searchParams: {
         .from("courses").select("*, formateur:users(nom)")
         .eq("published", true).in("id", ids)
         .order("ordre", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false });
-      courses = data ?? [];
+      // 🎓 Les cours des écoles partenaires restent sur leur page (/ecole/<nom>), pas dans le catalogue d'Arazzo.
+      courses = sansCoursDesEcoles(data ?? [], await idsFormatricesEcoles());
     }
   }
 

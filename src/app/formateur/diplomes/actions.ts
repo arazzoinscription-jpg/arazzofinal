@@ -8,6 +8,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadDiploma, isDiplomasConfigured } from "@/lib/bunny/diplomas-storage";
 import { sendEmail } from "@/lib/email";
 import { isFormateur } from "@/lib/roles";
+import { porteeFormatrice } from "@/lib/ecole-serveur";
+
+/** 🎓 Une école ne touche qu'aux diplômes de SES cours (l'équipe Arazzo : tous, comme avant). */
+async function diplomeHorsEcole(admin: ReturnType<typeof createAdminClient>, diplomaId: string): Promise<boolean> {
+  const portee = await porteeFormatrice();
+  if (!portee) return true;
+  if (portee.cours === null) return false;
+  const { data } = await admin.from("diplomas").select("course_id").eq("id", diplomaId).maybeSingle();
+  const coursId = (data as { course_id?: string | null } | null)?.course_id;
+  return !coursId || !portee.cours.has(coursId);
+}
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.formation-arazzo.store";
 
@@ -28,6 +39,7 @@ export async function generateDiploma(diplomaId: string) {
   const g = await requireStaff();
   if (!g.ok) return { ok: false, error: g.error };
   const { admin } = g;
+  if (await diplomeHorsEcole(admin, diplomaId)) return { ok: false, error: "Accès refusé." };
 
   const { data: dip } = await admin
     .from("diplomas")
@@ -115,6 +127,7 @@ export async function markDiplomaShipped(diplomaId: string) {
   if (!z.string().uuid().safeParse(diplomaId).success) return { ok: false, error: "Identifiant invalide." };
   const g = await requireStaff();
   if (!g.ok) return { ok: false, error: g.error };
+  if (await diplomeHorsEcole(g.admin, diplomaId)) return { ok: false, error: "Accès refusé." };
   const { error } = await g.admin.from("diplomas").update({ status: "shipped", updated_at: new Date().toISOString() }).eq("id", diplomaId);
   if (error) return { ok: false, error: error.message };
   revalidatePath("/formateur/diplomes");

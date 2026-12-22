@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { porteeFormatrice } from "@/lib/ecole-serveur";
+import { lireParIds } from "@/lib/student-care/paginate";
 
 export const metadata = { title: "Tickets — Arazzo Formation" };
 export const dynamic = "force-dynamic";
@@ -11,12 +14,24 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   ferme: { label: "Fermé", cls: "bg-gray-100 text-gray-500" },
 };
 
+type LigneTicket = { id: string; sujet: string; statut: string; priorite: string; updated_at: string; user: unknown };
+const CHAMPS_TICKET = "id, sujet, statut, priorite, updated_at, user:users(nom, email)";
+
 export default async function StaffTicketsPage() {
+  const portee = await porteeFormatrice();
+  if (!portee) redirect("/dashboard");
   const admin = createAdminClient();
-  const { data: tickets } = await admin
-    .from("tickets")
-    .select("id, sujet, statut, priorite, updated_at, user:users(nom, email)")
-    .order("updated_at", { ascending: false }).limit(100);
+  let tickets: LigneTicket[];
+  if (portee.eleves === null) {
+    // Équipe Arazzo : tous les tickets, comme avant.
+    const { data } = await admin.from("tickets").select(CHAMPS_TICKET).order("updated_at", { ascending: false }).limit(100);
+    tickets = (data ?? []) as LigneTicket[];
+  } else {
+    // 🎓 École : seulement les tickets de SES élèves.
+    const lus = await lireParIds<LigneTicket>([...portee.eleves], (lot, de, a) => admin
+      .from("tickets").select(CHAMPS_TICKET).in("user_id", lot).order("id").range(de, a));
+    tickets = lus.sort((x, y) => y.updated_at.localeCompare(x.updated_at)).slice(0, 100);
+  }
 
   const counts: Record<string, number> = { ouvert: 0, en_cours: 0, resolu: 0, ferme: 0 };
   (tickets ?? []).forEach((t) => { counts[t.statut] = (counts[t.statut] ?? 0) + 1; });

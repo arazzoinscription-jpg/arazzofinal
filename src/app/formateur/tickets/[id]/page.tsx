@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TicketThread } from "@/components/tickets/ticket-thread";
+import { porteeFormatrice } from "@/lib/ecole-serveur";
+import { voitCetteEleve } from "@/lib/ecole";
 
 export const metadata = { title: "Ticket — Arazzo Formation" };
 export const dynamic = "force-dynamic";
@@ -13,8 +15,11 @@ export default async function StaffTicketDetail({ params }: { params: { id: stri
   const admin = createAdminClient();
 
   const { data: ticket } = await admin
-    .from("tickets").select("id, sujet, statut, priorite, user:users(nom, email)").eq("id", params.id).single();
+    .from("tickets").select("id, sujet, statut, priorite, user_id, user:users(nom, email)").eq("id", params.id).single();
   if (!ticket) notFound();
+  // 🎓 Une école n'ouvre que les tickets de SES élèves.
+  const portee = await porteeFormatrice();
+  if (!portee || !voitCetteEleve(portee.eleves, ticket.user_id)) notFound();
 
   const { data: msgs } = await admin
     .from("ticket_messages")

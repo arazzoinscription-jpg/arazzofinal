@@ -12,6 +12,8 @@ import { FlickeringGrid } from "@/components/ui/flickering-grid-hero";
 import { createPublicClient } from "@/lib/supabase/public";
 import { normLang, isRtl } from "@/lib/home-i18n";
 import { ficheAccueil, jsonLd } from "@/lib/geo";
+import { idsFormatricesEcoles } from "@/lib/ecole-serveur";
+import { sansCoursDesEcoles } from "@/lib/ecole";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +21,14 @@ export default async function HomePage() {
   const lang = normLang((await cookies()).get("lang")?.value);
 
   const supabase = createPublicClient();
-  const { data: courses } = await supabase
+  const { data: derniers } = await supabase
     .from("courses")
     .select("*, formateur:users(nom)")
     .eq("published", true)
     .order("created_at", { ascending: false })
-    .limit(3);
+    .limit(12);
+  // 🎓 Les cours des écoles partenaires ont leur page (/ecole/<nom>) : pas l'accueil d'Arazzo.
+  const courses = sansCoursDesEcoles(derniers ?? [], await idsFormatricesEcoles()).slice(0, 3);
 
   return (
     <div dir={isRtl(lang) ? "rtl" : "ltr"}>

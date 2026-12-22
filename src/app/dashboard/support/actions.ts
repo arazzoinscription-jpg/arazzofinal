@@ -5,6 +5,16 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isFormateur } from "@/lib/roles";
+import { porteeFormatrice } from "@/lib/ecole-serveur";
+import { voitCetteEleve } from "@/lib/ecole";
+
+/** 🎓 Une formatrice d'école ne touche qu'aux tickets de SES élèves (l'équipe Arazzo : tous, comme avant). */
+async function horsDeSonEcole(ticketId: string): Promise<boolean> {
+  const portee = await porteeFormatrice();
+  if (!portee || portee.eleves === null) return false;
+  const { data } = await createAdminClient().from("tickets").select("user_id").eq("id", ticketId).maybeSingle();
+  return !voitCetteEleve(portee.eleves, (data as { user_id?: string } | null)?.user_id);
+}
 
 async function ctx() {
   const supabase = await createClient();
@@ -56,6 +66,7 @@ export async function addMessage(ticketId: string, body: string) {
   if (!body || body.trim().length < 1) return { ok: false, error: "Message vide." };
   const { supabase, user, isStaff } = await ctx();
   if (!user) return { ok: false, error: "Non authentifié." };
+  if (isStaff && await horsDeSonEcole(ticketId)) return { ok: false, error: "Accès refusé." };
 
   const { error } = await supabase.from("ticket_messages").insert({ ticket_id: ticketId, user_id: user.id, body: body.trim() });
   if (error) return { ok: false, error: error.message };
@@ -84,6 +95,7 @@ export async function addMessage(ticketId: string, body: string) {
 export async function setStatus(ticketId: string, statut: "ouvert" | "en_cours" | "resolu" | "ferme") {
   const { supabase, user, isStaff } = await ctx();
   if (!isStaff || !user) return { ok: false, error: "Accès refusé." };
+  if (await horsDeSonEcole(ticketId)) return { ok: false, error: "Accès refusé." };
   const { error } = await supabase.from("tickets").update({ statut, updated_at: new Date().toISOString() }).eq("id", ticketId);
   if (error) return { ok: false, error: error.message };
 
@@ -100,6 +112,7 @@ export async function setStatus(ticketId: string, statut: "ouvert" | "en_cours" 
 export async function assignToMe(ticketId: string) {
   const { supabase, user, isStaff } = await ctx();
   if (!isStaff || !user) return { ok: false, error: "Accès refusé." };
+  if (await horsDeSonEcole(ticketId)) return { ok: false, error: "Accès refusé." };
   const { error } = await supabase.from("tickets").update({ assigned_to: user.id, statut: "en_cours" }).eq("id", ticketId);
   if (error) return { ok: false, error: error.message };
   revalidatePath(`/formateur/tickets/${ticketId}`);
