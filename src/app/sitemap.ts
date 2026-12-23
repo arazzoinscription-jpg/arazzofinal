@@ -3,6 +3,8 @@ import { canonicalSiteUrl } from "@/lib/site-url";
 import { createPublicClient } from "@/lib/supabase/public";
 import { MACHINES } from "@/app/(public)/machines/catalogue";
 import { auCatalogue } from "@/lib/geo";
+import { formatricesEcoles, idsFormatricesEcoles } from "@/lib/ecole-serveur";
+import { cheminPageEcole, sansCoursDesEcoles } from "@/lib/ecole";
 
 /** 🤖 GEO (23/12) — relu toutes les heures : une nouvelle formation publiée y entre toute seule. */
 export const revalidate = 3600;
@@ -55,10 +57,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const client = createPublicClient();
     const [{ data }, { data: liens }] = await Promise.all([
-      client.from("courses").select("id, slug, created_at").eq("published", true).limit(500),
+      client.from("courses").select("id, slug, created_at, formateur_id").eq("published", true).limit(500),
       client.from("course_categories").select("course_id"),
     ]);
-    formations = auCatalogue((data ?? []) as any[], (liens ?? []) as any[])
+    formations = sansCoursDesEcoles(auCatalogue((data ?? []) as any[], (liens ?? []) as any[]), await idsFormatricesEcoles())
       .filter((c: any) => typeof c?.slug === "string" && c.slug)
       .map((c: any) => ({
         url: `${base}/formations/${encodeURIComponent(c.slug)}`,
@@ -77,5 +79,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...fixes, ...formations, ...machines];
+  // 🎓 La page publique de chaque école partenaire (/ecole/<nom>).
+  let ecoles: MetadataRoute.Sitemap = [];
+  try {
+    ecoles = (await formatricesEcoles()).map((f) => ({
+      url: `${base}${cheminPageEcole(f.ecole.slug)}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    }));
+  } catch {
+    ecoles = [];
+  }
+
+  return [...fixes, ...formations, ...machines, ...ecoles];
 }

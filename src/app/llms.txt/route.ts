@@ -8,6 +8,8 @@
 import { canonicalSiteUrl } from "@/lib/site-url";
 import { createPublicClient } from "@/lib/supabase/public";
 import { auCatalogue, DESCRIPTION_SITE, NOM_SITE, PAIEMENTS } from "@/lib/geo";
+import { idsFormatricesEcoles } from "@/lib/ecole-serveur";
+import { sansCoursDesEcoles } from "@/lib/ecole";
 import { MACHINES } from "@/app/(public)/machines/catalogue";
 
 export const revalidate = 3600;
@@ -21,11 +23,12 @@ export async function GET() {
   try {
     const client = createPublicClient();
     const [{ data }, { data: liens }] = await Promise.all([
-      client.from("courses").select("id, slug, titre_fr, titre_ar, prix_dzd, ordre")
+      client.from("courses").select("id, slug, titre_fr, titre_ar, prix_dzd, ordre, formateur_id")
         .eq("published", true).order("ordre", { ascending: true, nullsFirst: false }).limit(200),
       client.from("course_categories").select("course_id"),
     ]);
-    formations = auCatalogue((data ?? []) as any[], (liens ?? []) as any[])
+    // 🎓 Les cours des écoles partenaires restent sur leur page (/ecole/<nom>) : pas dans la fiche d'Arazzo.
+    formations = sansCoursDesEcoles(auCatalogue((data ?? []) as any[], (liens ?? []) as any[]), await idsFormatricesEcoles())
       .filter((c: any) => c?.slug && c?.titre_fr) as typeof formations;
   } catch {
     formations = [];
