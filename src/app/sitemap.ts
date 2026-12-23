@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { canonicalSiteUrl } from "@/lib/site-url";
 import { createPublicClient } from "@/lib/supabase/public";
 import { MACHINES } from "@/app/(public)/machines/catalogue";
+import { auCatalogue } from "@/lib/geo";
 
 /** 🤖 GEO (23/12) — relu toutes les heures : une nouvelle formation publiée y entre toute seule. */
 export const revalidate = 3600;
@@ -52,9 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let formations: MetadataRoute.Sitemap = [];
   try {
-    const { data } = await createPublicClient()
-      .from("courses").select("slug, created_at").eq("published", true).limit(500);
-    formations = (data ?? [])
+    const client = createPublicClient();
+    const [{ data }, { data: liens }] = await Promise.all([
+      client.from("courses").select("id, slug, created_at").eq("published", true).limit(500),
+      client.from("course_categories").select("course_id"),
+    ]);
+    formations = auCatalogue((data ?? []) as any[], (liens ?? []) as any[])
       .filter((c: any) => typeof c?.slug === "string" && c.slug)
       .map((c: any) => ({
         url: `${base}/formations/${encodeURIComponent(c.slug)}`,

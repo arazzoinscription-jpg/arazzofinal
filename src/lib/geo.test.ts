@@ -1,7 +1,7 @@
 /** 🤖 GEO — les fiches lisibles par Google et les IA : seulement des faits de la page, rien qui casse la balise. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ficheAccueil, ficheCours, ficheListe, jsonLd } from "./geo";
+import { auCatalogue, ficheAccueil, ficheCours, ficheListe, jsonLd } from "./geo";
 
 const BASE = "https://www.formation-arazzo.store";
 
@@ -32,4 +32,10 @@ test("jsonLd ne peut jamais refermer la balise <script> ; liste et accueil", () 
   assert.deepEqual(JSON.parse(s), { texte: "</script><script>alert(1)</script>" });
   assert.equal(ficheListe([{ slug: "a b", titre: "A" }], BASE).itemListElement[0].url, `${BASE}/formations/a%20b`);
   assert.equal((ficheAccueil(BASE)["@graph"] as any[])[1]["@type"], "WebSite");
+});
+
+test("auCatalogue : seulement les formations rangées dans une catégorie", () => {
+  const cours = [{ id: "a", slug: "a" }, { id: "b", slug: "b" }, { id: null, slug: "c" }];
+  const liens = [{ course_id: "a" }, { course_id: "a" }, { course_id: "z" }];
+  assert.deepEqual(auCatalogue(cours, liens).map((c) => c.slug), ["a"]);
 });

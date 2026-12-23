@@ -7,7 +7,7 @@
  */
 import { canonicalSiteUrl } from "@/lib/site-url";
 import { createPublicClient } from "@/lib/supabase/public";
-import { DESCRIPTION_SITE, NOM_SITE, PAIEMENTS } from "@/lib/geo";
+import { auCatalogue, DESCRIPTION_SITE, NOM_SITE, PAIEMENTS } from "@/lib/geo";
 import { MACHINES } from "@/app/(public)/machines/catalogue";
 
 export const revalidate = 3600;
@@ -19,10 +19,14 @@ export async function GET() {
   const base = canonicalSiteUrl();
   let formations: Array<{ slug: string; titre_fr: string; titre_ar: string | null; prix_dzd: number | null }> = [];
   try {
-    const { data } = await createPublicClient()
-      .from("courses").select("slug, titre_fr, titre_ar, prix_dzd, ordre")
-      .eq("published", true).order("ordre", { ascending: true, nullsFirst: false }).limit(200);
-    formations = (data ?? []).filter((c: any) => c?.slug && c?.titre_fr) as typeof formations;
+    const client = createPublicClient();
+    const [{ data }, { data: liens }] = await Promise.all([
+      client.from("courses").select("id, slug, titre_fr, titre_ar, prix_dzd, ordre")
+        .eq("published", true).order("ordre", { ascending: true, nullsFirst: false }).limit(200),
+      client.from("course_categories").select("course_id"),
+    ]);
+    formations = auCatalogue((data ?? []) as any[], (liens ?? []) as any[])
+      .filter((c: any) => c?.slug && c?.titre_fr) as typeof formations;
   } catch {
     formations = [];
   }

@@ -129,3 +129,17 @@ export function ficheListe(cours: Array<{ slug: string; titre: string }>, base =
     })),
   };
 }
+
+/**
+ * Garde seulement les formations visibles dans le catalogue /formations :
+ * publiées ET rangées dans au moins une catégorie (comme la page Formations).
+ * Une formation publiée sans catégorie (ex. un cours réservé au présentiel)
+ * n'est pas montrée aux IA ni à Google.
+ */
+export function auCatalogue<T extends { id?: string | null }>(
+  cours: T[],
+  liens: Array<{ course_id?: string | null }>,
+): T[] {
+  const ranges = new Set(liens.map((l) => l?.course_id).filter(Boolean) as string[]);
+  return cours.filter((c) => !!c?.id && ranges.has(c.id));
+}
