@@ -11,6 +11,7 @@ import { CtaSection } from "@/components/sections/cta";
 import { FlickeringGrid } from "@/components/ui/flickering-grid-hero";
 import { createPublicClient } from "@/lib/supabase/public";
 import { normLang, isRtl } from "@/lib/home-i18n";
+import { ficheAccueil, jsonLd } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ export default async function HomePage() {
 
   return (
     <div dir={isRtl(lang) ? "rtl" : "ltr"}>
+      {/* 🤖 GEO — qui est Arazzo, pour Google et les IA. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ficheAccueil()) }} />
       <Navbar lang={lang} solid />
       <main>
         <HeroSection lang={lang} />

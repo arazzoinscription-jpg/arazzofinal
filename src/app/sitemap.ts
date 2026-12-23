@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
 import { canonicalSiteUrl } from "@/lib/site-url";
+import { createPublicClient } from "@/lib/supabase/public";
+import { MACHINES } from "@/app/(public)/machines/catalogue";
+
+/** 🤖 GEO (23/12) — relu toutes les heures : une nouvelle formation publiée y entre toute seule. */
+export const revalidate = 3600;
 
 /**
  * sitemap.xml — généré par Next (App Router), servi sur /sitemap.xml.
@@ -9,12 +14,11 @@ import { canonicalSiteUrl } from "@/lib/site-url";
  * limité aux pages de contenu : ni tunnel d'achat, ni compte, ni admin (ceux-là
  * sont exclus dans robots.txt).
  *
- * Les pages dynamiques (formations/[slug], patrons/[id]) ne sont pas listées
- * ici pour ne pas coupler la génération du sitemap à la base au moment du build :
- * Google les découvre en suivant les liens depuis /formations et /patrons. On
- * pourra les ajouter plus tard en lisant la liste des formations publiées.
+ * 🤖 23/12 — chaque FORMATION publiée (formations/[slug]) et chaque MACHINE du catalogue y sont aussi :
+ * les moteurs (Google, et les IA qui s'en servent) les trouvent sans deviner. Si la base ne répond pas,
+ * le plan du site garde au moins ses pages fixes (jamais d'erreur).
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = canonicalSiteUrl();
   const now = new Date();
 
@@ -25,6 +29,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/offres", 0.9, "weekly"],
     ["/tarifs", 0.9, "monthly"],
     ["/reparation-machines", 0.8, "monthly"],
+    ["/machines", 0.8, "weekly"],
+    ["/machines/pack", 0.7, "monthly"],
     ["/patrons", 0.8, "weekly"],
     ["/boutique", 0.8, "weekly"],
     ["/rejoindre", 0.7, "monthly"],
@@ -37,10 +43,35 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/confidentialite", 0.3, "yearly"],
   ];
 
-  return routes.map(([path, priority, changeFrequency]) => ({
+  const fixes: MetadataRoute.Sitemap = routes.map(([path, priority, changeFrequency]) => ({
     url: `${base}${path}`,
     lastModified: now,
     changeFrequency,
     priority,
   }));
+
+  let formations: MetadataRoute.Sitemap = [];
+  try {
+    const { data } = await createPublicClient()
+      .from("courses").select("slug, created_at").eq("published", true).limit(500);
+    formations = (data ?? [])
+      .filter((c: any) => typeof c?.slug === "string" && c.slug)
+      .map((c: any) => ({
+        url: `${base}/formations/${encodeURIComponent(c.slug)}`,
+        lastModified: new Date(c.created_at ?? now),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+  } catch {
+    formations = [];
+  }
+
+  const machines: MetadataRoute.Sitemap = MACHINES.map((m) => ({
+    url: `${base}/machines/${m.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...fixes, ...formations, ...machines];
 }

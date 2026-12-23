@@ -16,6 +16,7 @@ import { BuyButton } from "./buy-button";
 import { EnrollRequestButton } from "@/components/enrollment/enroll-request-button";
 import { isEnrolledStudent } from "@/lib/is-enrolled-student";
 import { CourseHeroCarousel } from "./course-hero-carousel";
+import { ficheCours, jsonLd } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -120,9 +121,22 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     : lang === "en" ? course.description_en || course.description_fr
     : course.description_fr;
   const levelLabel = t.levels[course.niveau] ?? course.niveau;
+  // 🤖 GEO — la fiche lisible par Google et les IA : en français (la langue de référence du site), faits de la page.
+  const fiche = ficheCours({
+    slug: course.slug,
+    titre: course.titre_fr,
+    description: course.description_fr,
+    prixDzd: course.prix_dzd,
+    niveau: T.fr.levels[course.niveau] ?? course.niveau ?? null,
+    lecons: totalLessons,
+    minutes: chapters.reduce((acc, c) => acc + (c.lessons ?? []).reduce((s: number, l: any) => s + (Number(l.duree_minutes) || 0), 0), 0),
+    note: avgRating,
+    avis: reviews.length,
+  });
 
   return (
     <div dir={rtl ? "rtl" : "ltr"}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(fiche) }} />
       <ViewContentPixel category="formation" name={title} id={params.slug} />
       <Navbar lang={lang} />
       <main className="min-h-screen bg-cream-DEFAULT dark:bg-[#0d0a1c]">

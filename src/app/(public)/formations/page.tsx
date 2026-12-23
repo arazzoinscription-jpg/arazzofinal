@@ -13,6 +13,7 @@ import { CategoryGrid, type CatItem } from "./category-grid";
 import { CategoryIndex } from "./category-index";
 import { FlickeringBackground } from "@/components/ui/flickering-bg";
 import { STORE, normLang, isRtl } from "@/lib/store-i18n";
+import { ficheListe, jsonLd } from "@/lib/geo";
 
 const HERO_TXT = {
   fr: { desc: "Du croquis à la pièce finie : modélisme, stylisme, artisanat. Apprenez un métier, à votre rythme.", cta: "Voir les catégories",
@@ -127,6 +128,12 @@ export default async function FormationsPage({ searchParams }: { searchParams: {
 
   return (
     <div dir={rtl ? "rtl" : "ltr"}>
+      {/* 🤖 GEO — la liste des formations affichées, lisible par Google et les IA. */}
+      {courses.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: jsonLd(ficheListe(courses.filter((c) => c?.slug).map((c) => ({ slug: c.slug, titre: c.titre_fr }))))
+        }} />
+      )}
       <Navbar lang={lang} solid />
       <main className="relative min-h-screen bg-cream-DEFAULT dark:bg-[#0d0a1c]">
         <FlickeringBackground />
