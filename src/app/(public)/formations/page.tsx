@@ -7,6 +7,7 @@ import { CourseCard } from "@/components/ui/card";
 import { EnrollRequestButton } from "@/components/enrollment/enroll-request-button";
 import { isEnrolledStudent } from "@/lib/is-enrolled-student";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { idsFormatricesEcoles } from "@/lib/ecole-serveur";
 import { sansCoursDesEcoles } from "@/lib/ecole";
 import { FormationsGuide } from "./formations-guide";
@@ -15,7 +16,8 @@ import { CategoryGrid, type CatItem } from "./category-grid";
 import { CategoryIndex } from "./category-index";
 import { FlickeringBackground } from "@/components/ui/flickering-bg";
 import { STORE, normLang, isRtl } from "@/lib/store-i18n";
-import { ficheListe, jsonLd } from "@/lib/geo";
+import { IMAGE_PARTAGE, faqDuGuide, ficheFormations, jsonLd } from "@/lib/geo";
+import { canonicalSiteUrl } from "@/lib/site-url";
 
 const HERO_TXT = {
   fr: { desc: "Du croquis à la pièce finie : modélisme, stylisme, artisanat. Apprenez un métier, à votre rythme.", cta: "Voir les catégories",
@@ -26,10 +28,29 @@ const HERO_TXT = {
         feats: [{ title: "HD video lessons", description: "Filmed in the atelier, at your pace." }, { title: "Patterns included", description: "Print-ready patterns." }, { title: "Certificate", description: "A completion certificate." }] },
 } as const;
 
-export const metadata = {
-  title: "Formations — Arazzo Formation",
-  description: "Catalogue par catégories : couture, modélisme, stylisme, patronage…",
-};
+const TITRE = "Formations — Arazzo Formation";
+const DESCRIPTION = "Catalogue par catégories : couture, modélisme, stylisme, patronage…";
+
+/** 🔎 23/12 — l'adresse officielle de chaque vue (le catalogue, ou une catégorie) et l'image de partage. */
+export async function generateMetadata({ searchParams }: { searchParams: { cat?: string } }) {
+  const base = canonicalSiteUrl();
+  let cat = typeof searchParams?.cat === "string" && /^[a-z0-9-]{1,80}$/i.test(searchParams.cat) ? searchParams.cat : null;
+  // Une catégorie inconnue montre le catalogue : son adresse officielle est donc /formations.
+  if (cat) {
+    const { data } = await createPublicClient().from("categories").select("slug").eq("slug", cat).maybeSingle();
+    if (!data) cat = null;
+  }
+  const url = cat ? `${base}/formations?cat=${encodeURIComponent(cat)}` : `${base}/formations`;
+  return {
+    title: TITRE,
+    description: DESCRIPTION,
+    alternates: { canonical: url },
+    openGraph: {
+      title: TITRE, description: DESCRIPTION, url, siteName: "Arazzo Formation", locale: "fr_FR", type: "website",
+      images: [{ ...IMAGE_PARTAGE, url: `${base}${IMAGE_PARTAGE.url}` }],
+    },
+  };
+}
 export const dynamic = "force-dynamic";
 
 interface Cat { id: string; parent_id: string | null; name_fr: string; name_ar: string | null; slug: string; ordre: number; image_url: string | null }
@@ -131,12 +152,15 @@ export default async function FormationsPage({ searchParams }: { searchParams: {
 
   return (
     <div dir={rtl ? "rtl" : "ltr"}>
-      {/* 🤖 GEO — la liste des formations affichées, lisible par Google et les IA. */}
-      {courses.length > 0 && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{
-          __html: jsonLd(ficheListe(courses.filter((c) => c?.slug).map((c) => ({ slug: c.slug, titre: c.titre_fr }))))
-        }} />
-      )}
+      {/* 🤖 GEO — l'école, la liste des formations affichées et les questions du guide, lisibles par Google et les IA. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: jsonLd(ficheFormations({
+          url: `${canonicalSiteUrl()}${hrefFor(selected?.slug ?? null)}`,
+          cours: courses.filter((c) => c?.slug).map((c) => ({ slug: c.slug, titre: c.titre_fr })),
+          // Le guide (« S'inscrire », « Tout se passe dans votre espace ») n'est affiché qu'à la racine du catalogue.
+          faq: selected ? [] : faqDuGuide(STORE[lang].guide, lang),
+        }))
+      }} />
       <Navbar lang={lang} solid />
       <main className="relative min-h-screen bg-cream-DEFAULT dark:bg-[#0d0a1c]">
         <FlickeringBackground />

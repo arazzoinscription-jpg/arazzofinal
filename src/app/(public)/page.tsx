@@ -12,10 +12,16 @@ import { FlickeringGrid } from "@/components/ui/flickering-grid-hero";
 import { createPublicClient } from "@/lib/supabase/public";
 import { normLang, isRtl } from "@/lib/home-i18n";
 import { ficheAccueil, jsonLd } from "@/lib/geo";
+import { canonicalSiteUrl } from "@/lib/site-url";
 import { idsFormatricesEcoles } from "@/lib/ecole-serveur";
 import { sansCoursDesEcoles } from "@/lib/ecole";
 
 export const dynamic = "force-dynamic";
+
+/** 🔎 23/12 — l'adresse officielle de l'accueil (le reste vient du layout : titre, description, image de partage). */
+export function generateMetadata() {
+  return { alternates: { canonical: `${canonicalSiteUrl()}/` } };
+}
 
 export default async function HomePage() {
   const lang = normLang((await cookies()).get("lang")?.value);

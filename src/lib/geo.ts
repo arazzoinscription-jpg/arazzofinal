@@ -143,3 +143,86 @@ export function auCatalogue<T extends { id?: string | null }>(
   const ranges = new Set(liens.map((l) => l?.course_id).filter(Boolean) as string[]);
   return cours.filter((c) => !!c?.id && ranges.has(c.id));
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * 🔎 23/12 — les 5 points du vérificateur de l'OS sur /formations : adresse officielle (canonical), image de
+ * partage, fiches JSON-LD, fiche de l'école, questions fréquentes. Toujours des faits que la page MONTRE.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/** L'image montrée quand on partage un lien du site (WhatsApp, Facebook) : une photo de l'atelier, format large. */
+export const IMAGE_PARTAGE = {
+  url: "/images/hero-modelisme-2.jpg",
+  width: 1600,
+  height: 896,
+  alt: "Atelier de modélisme Arazzo Formation",
+} as const;
+
+/** Un titre que Google ne coupe pas (≤ 65 lettres, suffixe compris). */
+export function titreCourt(titre: string | null | undefined, suffixe = " — Arazzo", max = 65): string {
+  const t = String(titre ?? "").replace(/\s+/g, " ").trim();
+  if (!t) return `Formation${suffixe}`;
+  if (t.length + suffixe.length <= max) return `${t}${suffixe}`;
+  const place = max - suffixe.length - 1;
+  const coupe = t.slice(0, place);
+  const dernierBlanc = coupe.lastIndexOf(" ");
+  return `${(dernierBlanc > place * 0.6 ? coupe.slice(0, dernierBlanc) : coupe).replace(/[\s,;:–—-]+$/, "")}…${suffixe}`;
+}
+
+/** Une description que Google montre en entier (≤ 160 lettres). */
+export function descriptionCourte(texte: string | null | undefined, max = 160): string {
+  return court(texte, max);
+}
+
+type Guide = { steps: ReadonlyArray<{ title: string; desc: string }>; features: ReadonlyArray<{ title: string; desc: string }> };
+
+const QUESTIONS_GUIDE = {
+  fr: ["Comment s'inscrire à une formation Arazzo ?", "Comment payer une formation ?", "Quand mon inscription est-elle validée ?", "Comment se passent les cours ?"],
+  ar: ["كيف أسجّل في دورة Arazzo؟", "كيف أدفع ثمن الدورة؟", "متى يتم تأكيد تسجيلي؟", "كيف تجري الدروس؟"],
+  en: ["How do I enrol in an Arazzo course?", "How do I pay for a course?", "When is my enrolment confirmed?", "How do the lessons work?"],
+} as const;
+
+/**
+ * Les questions fréquentes de /formations, écrites AVEC LE TEXTE DU GUIDE affiché sur la page (« S'inscrire en
+ * quatre points » et « Tout se passe dans votre espace ») : rien de plus que ce que la visiteuse lit.
+ */
+export function faqDuGuide(guide: Guide, lang: keyof typeof QUESTIONS_GUIDE = "fr"): Array<[string, string]> {
+  const q = QUESTIONS_GUIDE[lang] ?? QUESTIONS_GUIDE.fr;
+  const [, payer, preuve] = guide.steps;
+  const etapes = guide.steps.map((s) => `${s.title} : ${s.desc}`).join(" ");
+  const cours = guide.features.map((f) => `${f.title} : ${f.desc}`).join(" ");
+  const out: Array<[string, string]> = [];
+  if (etapes) out.push([q[0], etapes]);
+  if (payer?.desc) out.push([q[1], payer.desc]);
+  if (preuve?.desc) out.push([q[2], preuve.desc]);
+  if (cours) out.push([q[3], cours]);
+  return out;
+}
+
+/** La fiche de /formations : l'école, la liste affichée (s'il y en a une) et les questions du guide (s'il est là). */
+export function ficheFormations(
+  { cours = [], faq = [], url }: { cours?: Array<{ slug: string; titre: string }>; faq?: Array<[string, string]>; url?: string },
+  base = canonicalSiteUrl(),
+) {
+  const page = url ?? `${base}/formations`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organisation(base),
+      {
+        "@type": "CollectionPage",
+        "@id": `${page}#page`,
+        name: "Formations Arazzo",
+        url: page,
+        isPartOf: { "@id": `${base}/#site` },
+        publisher: { "@id": `${base}/#organisation` },
+        ...(cours.length ? { mainEntity: { "@id": `${page}#liste` } } : {}),
+      },
+      ...(cours.length ? [{ ...ficheListe(cours, base), "@context": undefined, "@id": `${page}#liste` }] : []),
+      ...(faq.length ? [{
+        "@type": "FAQPage",
+        "@id": `${page}#questions`,
+        mainEntity: faq.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })),
+      }] : []),
+    ],
+  };
+}

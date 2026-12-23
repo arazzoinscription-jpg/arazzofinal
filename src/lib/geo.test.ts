@@ -1,7 +1,8 @@
 /** 🤖 GEO — les fiches lisibles par Google et les IA : seulement des faits de la page, rien qui casse la balise. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auCatalogue, ficheAccueil, ficheCours, ficheListe, jsonLd } from "./geo";
+import { auCatalogue, descriptionCourte, faqDuGuide, ficheAccueil, ficheCours, ficheFormations, ficheListe, jsonLd, titreCourt } from "./geo";
+import { STORE } from "./store-i18n";
 
 const BASE = "https://www.formation-arazzo.store";
 
@@ -38,4 +39,38 @@ test("auCatalogue : seulement les formations rangées dans une catégorie", () =
   const cours = [{ id: "a", slug: "a" }, { id: "b", slug: "b" }, { id: null, slug: "c" }];
   const liens = [{ course_id: "a" }, { course_id: "a" }, { course_id: "z" }];
   assert.deepEqual(auCatalogue(cours, liens).map((c) => c.slug), ["a"]);
+});
+
+test("🔎 /formations : l'école, la liste affichée et les questions du guide (texte de la page)", () => {
+  const base = "https://www.formation-arazzo.store";
+  const faq = faqDuGuide(STORE.fr.guide, "fr");
+  assert.equal(faq.length, 4);
+  // Chaque réponse reprend le texte du guide affiché sur la page, rien de plus.
+  assert.equal(faq[1][1], STORE.fr.guide.steps[1].desc);
+  assert.match(faq[1][1], /CCP, BaridiMob ou virement/);
+  assert.equal(faq[2][1], STORE.fr.guide.steps[2].desc);
+  for (const f of STORE.fr.guide.features) assert.ok(faq[3][1].includes(f.desc));
+  assert.equal(faqDuGuide(STORE.ar.guide, "ar")[1][1], STORE.ar.guide.steps[1].desc);
+
+  const racine = ficheFormations({ faq }, base);
+  const types = racine["@graph"].map((n: any) => n["@type"]);
+  assert.deepEqual(types, ["EducationalOrganization", "CollectionPage", "FAQPage"]);
+  const categorie = ficheFormations({ url: `${base}/formations?cat=couture`, cours: [{ slug: "a", titre: "A" }] }, base);
+  assert.deepEqual(categorie["@graph"].map((n: any) => n["@type"]), ["EducationalOrganization", "CollectionPage", "ItemList"]);
+  assert.equal((categorie["@graph"][1] as any).url, `${base}/formations?cat=couture`);
+  assert.ok(!jsonLd(categorie).includes('"@context":null'));
+  assert.equal(JSON.parse(jsonLd(categorie))["@graph"][2]["@context"], undefined);
+});
+
+test("🔎 titres et descriptions que Google ne coupe pas", () => {
+  const long = "niveau 3 -Master Class Robes de Soirée : De la Construction du Corset à la Création Haute Couture";
+  const t = titreCourt(long);
+  assert.ok(t.length <= 65, t);
+  assert.ok(t.endsWith("… — Arazzo"), t);
+  assert.ok(!/\s…/.test(t), "pas d'espace avant les points de suspension");
+  assert.equal(titreCourt("Couture débutante"), "Couture débutante — Arazzo");
+  assert.equal(titreCourt(""), "Formation — Arazzo");
+  const d = descriptionCourte("x ".repeat(500));
+  assert.ok(d.length <= 160);
+  assert.equal(descriptionCourte("  Une   phrase courte. "), "Une phrase courte.");
 });

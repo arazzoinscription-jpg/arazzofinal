@@ -16,7 +16,8 @@ import { BuyButton } from "./buy-button";
 import { EnrollRequestButton } from "@/components/enrollment/enroll-request-button";
 import { isEnrolledStudent } from "@/lib/is-enrolled-student";
 import { CourseHeroCarousel } from "./course-hero-carousel";
-import { ficheCours, jsonLd } from "@/lib/geo";
+import { IMAGE_PARTAGE, descriptionCourte, ficheCours, jsonLd, titreCourt } from "@/lib/geo";
+import { canonicalSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -36,10 +37,21 @@ function decodeSlug(raw: string): string {
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const supabase = createPublicClient();
-  const { data } = await supabase.from("courses").select("titre_fr, description_fr").eq("slug", decodeSlug(params.slug)).single();
+  const { data } = await supabase.from("courses").select("slug, titre_fr, description_fr, thumbnail").eq("slug", decodeSlug(params.slug)).single();
+  if (!data) return { title: "Formation" };
+  // 🔎 23/12 — un titre et une description que Google montre en entier, l'adresse officielle et l'image de la formation.
+  const base = canonicalSiteUrl();
+  const url = `${base}/formations/${encodeURIComponent(data.slug)}`;
+  const titre = titreCourt(data.titre_fr);
+  const description = descriptionCourte(data.description_fr) || `Formation en ligne « ${data.titre_fr} » — Arazzo Formation.`;
+  const image = typeof data.thumbnail === "string" && /^https?:\/\//.test(data.thumbnail)
+    ? { url: data.thumbnail, alt: data.titre_fr }
+    : { ...IMAGE_PARTAGE, url: `${base}${IMAGE_PARTAGE.url}` };
   return {
-    title: data ? `${data.titre_fr} — Arazzo Formation` : "Formation",
-    description: data?.description_fr,
+    title: titre,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: titre, description, url, siteName: "Arazzo Formation", locale: "fr_FR", type: "website", images: [image] },
   };
 }
 

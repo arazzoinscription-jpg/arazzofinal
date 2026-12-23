@@ -11,6 +11,8 @@ import { PwaRegister } from "@/components/pwa/pwa-register";
 import { InstallApp } from "@/components/pwa/install-app";
 import { IndicateurNavigation } from "@/components/layout/indicateur-navigation";
 import ModeDemo from "@/components/demo/mode-demo";
+import { canonicalSiteUrl } from "@/lib/site-url";
+import { IMAGE_PARTAGE } from "@/lib/geo";
 
 // Polices auto-hébergées via next/font (non bloquant, sans requête externe à Google).
 // `display: swap` + `variable` exposé en CSS (voir globals.css / tailwind.config.ts).
@@ -30,6 +32,8 @@ const dmSans = DM_Sans({
 validateEnv();
 
 export const metadata: Metadata = {
+  // 🔎 23/12 — les adresses relatives (image de partage…) deviennent complètes sur le domaine officiel.
+  metadataBase: new URL(canonicalSiteUrl()),
   title: "Arazzo Formation — Le fil de votre talent",
   description:
     "Plateforme de formation en couture, broderie et modélisme pour le Maghreb et sa diaspora.",
@@ -49,7 +53,11 @@ export const metadata: Metadata = {
     url: "https://www.formation-arazzo.store",
     siteName: "Arazzo Formation",
     locale: "fr_FR",
+    type: "website",
+    // 🔎 23/12 — l'image montrée quand on partage un lien du site (WhatsApp, Facebook), sauf si la page a la sienne.
+    images: [IMAGE_PARTAGE],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
