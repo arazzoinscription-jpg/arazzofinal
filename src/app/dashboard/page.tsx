@@ -15,6 +15,9 @@ import { etatPreuveTelegram } from "./donnees-partagees";
 import { utilisatriceCourante } from "@/lib/supabase/utilisatrice";
 import { migrationAbsente } from "@/lib/live-care/repli";
 import { livesVisibles } from "@/lib/live-care/visibles";
+import { ecolesDesCours } from "@/lib/ecole-serveur";
+import { cheminFilEcole } from "@/lib/fil-ecole";
+import Link from "next/link";
 import {
   Reveal, StaggerGroup, StaggerItem, StaggerLink, CtaLink, AnimatedBadge, HoverTile, Counter,
 } from "./anim";
@@ -32,6 +35,13 @@ const BOUTONS: Record<string, { classe: string; cours: string; aucun: string }> 
   fr: { classe: "Entrer en classe", cours: "Voir ton cours", aucun: "Aucun cours pour l'instant." },
   ar: { classe: "ادخلي إلى القسم", cours: "اطّلعي على الدرس", aucun: "لا توجد دروس حاليًا." },
   en: { classe: "Enter the class", cours: "See your course", aucun: "No course yet." },
+};
+
+/** 🎬 23/12 — Le bouton vers le fil de l'école d'une élève inscrite à un cours d'école partenaire. */
+const FIL_ECOLE: Record<string, { titre: (nom: string) => string; sous: string }> = {
+  fr: { titre: (nom) => `Le fil de ${nom}`, sous: "Les vidéos et les Stories de ton école" },
+  ar: { titre: (nom) => `منشورات ${nom}`, sous: "فيديوهات وقصص مدرستك" },
+  en: { titre: (nom) => `${nom}'s feed`, sous: "Your school's videos and Stories" },
 };
 
 const FALLBACKS = ["/images/mannequin-couture.jpg", "/images/mannequin-dessin.jpg", "/images/mannequin-mode.jpg"];
@@ -130,6 +140,8 @@ export default async function DashboardPage() {
 
   const lang = normLang(jar.get("lang")?.value);
   const t = DICT[lang];
+  // 🎬 23/12 — Inscrite à un cours d'une école partenaire : le bouton « Le fil de mon école ».
+  const mesEcoles = await ecolesDesCours([...coursSuivis]);
 
   // Compte SANS formation (ni rôle d'équipe) : la leçon d'essai gratuite et les missions du feed, dès la création du compte.
   const visiteuse = courses.length === 0 && !hasFormateur && !hasPatronniste && !isAdmin(profile);
@@ -282,6 +294,26 @@ export default async function DashboardPage() {
           classe={{ href: "/dashboard/classe", label: BOUTONS[lang].classe }}
           cours={hero || gratuit ? { href: "/dashboard/mon-cours", label: BOUTONS[lang].cours } : undefined} />
       </div>
+
+      {mesEcoles.length > 0 && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          {mesEcoles.map((e) => (
+            <Link key={e.slug} href={cheminFilEcole(e.slug)}
+              className={`flex items-center gap-3 rounded-3xl p-4 ${card} hover:ring-violet-950/20 dark:hover:ring-white/25 transition`}>
+              <span className="w-12 h-12 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center text-white font-bold text-lg"
+                style={{ background: e.couleur ?? "#5b21b6" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {e.logo_url ? <img src={e.logo_url} alt="" className="w-full h-full object-contain bg-white p-1" /> : e.nom.charAt(0).toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold truncate">{FIL_ECOLE[lang].titre(e.nom)}</span>
+                <span className={`block text-xs font-dm ${muted}`}>{FIL_ECOLE[lang].sous}</span>
+              </span>
+              <Play size={18} className="shrink-0 text-orange-500" />
+            </Link>
+          ))}
+        </div>
+      )}
 
       {decouverte !== undefined && <CarteDecouverte essai={decouverte} />}
 

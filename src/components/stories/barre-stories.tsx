@@ -62,7 +62,7 @@ export function PhotoAvecStory({ stories, meId, moderation = false, bibliotheque
  * `personnes` (facultatif) donne les photos et noms à afficher ; sinon ceux des stories.
  * Variante « feed » : compacte, sur fond sombre, sans titre (barre du haut du feed).
  */
-export function BarreStories({ stories, personnes = [], meId, moiEquipe = false, monAvatar = null, enseignantes = [], moderation = false, bibliotheque, titre = "Stories de la classe", variante = "classe", avant = null }: {
+export function BarreStories({ stories, personnes = [], meId, moiEquipe = false, monAvatar = null, enseignantes = [], moderation = false, bibliotheque, titre = "Stories de la classe", variante = "classe", avant = null, ajout = true }: {
   stories: StoryVue[];
   personnes?: { id: string; nom: string; avatar: string | null }[];
   meId: string;
@@ -76,16 +76,18 @@ export function BarreStories({ stories, personnes = [], meId, moiEquipe = false,
   variante?: "classe" | "feed";
   /** Une bulle avant les stories (ex. « Missions » des comptes sans formation). */
   avant?: ReactNode;
+  /** 🎬 23/12 — false : lecture seule (fil d'une école : ses Stories, sans « Ma story » ni bouton d'ajout). */
+  ajout?: boolean;
 }) {
   const [ouvert, setOuvert] = useState<number | null>(null);
   const vues = useVues();
   const feed = variante === "feed";
   const parPersonne = useMemo(() => regrouper(stories, new Date()), [stories]);
   const ordre = useMemo(
-    () => ordreBarre([...parPersonne.keys(), meId], parPersonne, { meId, moiEquipe, enseignantes, vues }),
+    () => ordreBarre(ajout ? [...parPersonne.keys(), meId] : [...parPersonne.keys()], parPersonne, { meId, moiEquipe, enseignantes, vues }),
     // L'ordre est figé pendant la lecture (sinon les bulles bougent sous le doigt) : recalculé à la fermeture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [parPersonne, meId, moiEquipe, enseignantes, ouvert === null ? vues : null],
+    [parPersonne, meId, moiEquipe, enseignantes, ajout, ouvert === null ? vues : null],
   );
   const groupes: GroupeStories[] = useMemo(() => ordre.filter((id) => parPersonne.has(id)).map((id) => {
     const s = parPersonne.get(id)!;
@@ -143,11 +145,11 @@ export function BarreStories({ stories, personnes = [], meId, moiEquipe = false,
     <ul className={`flex overflow-x-auto ${feed ? "gap-2 px-3 pb-1 pt-0.5" : "gap-3 pb-1"}`} style={{ scrollbarWidth: "none" }}>
       {avant}
       {ordre.map((id) => {
-        if (id === meId && !aMoi) return maBulleVide;
+        if (id === meId && !aMoi) return ajout ? maBulleVide : null;
         const k = groupes.findIndex((x) => x.userId === id);
         return k >= 0 ? bulle(groupes[k], k) : null;
       })}
-      {aMoi ? <li className="shrink-0 self-center"><AjouterStory sombre={feed} equipe={moiEquipe} /></li> : null}
+      {aMoi && ajout ? <li className="shrink-0 self-center"><AjouterStory sombre={feed} equipe={moiEquipe} /></li> : null}
     </ul>
   );
 

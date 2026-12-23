@@ -6,6 +6,9 @@ import { isFacebookVideoUrl, type CommunityItem } from "@/lib/community-types";
 import { cdnImage } from "@/lib/storage-cdn";
 import { inscritesParmi } from "@/lib/visiteuses/load";
 import { lireParIds } from "@/lib/student-care/paginate";
+import { reperesEcoles } from "@/lib/ecole-serveur";
+import { pourLaCour, trierFil, vaDansLeFilDe, type ReperesEcoles } from "@/lib/fil-ecole";
+import type { Ecole } from "@/lib/ecole";
 
 export type { CommunityItem, SourceType } from "@/lib/community-types";
 export { sourceLabel } from "@/lib/community-types";
@@ -137,13 +140,17 @@ export async function loadCommunityFeed(): Promise<{ me: { id: string } | null; 
   const admin = createAdminClient();
   // On prend un large choix (les 300 plus récents), puis on MÉLANGE : à chaque ouverture, un ordre différent.
   // 1) Liste LÉGÈRE (identifiants seulement) des 300 plus récents publiés…
-  const { data: legers } = await admin
-    .from("community_media")
-    .select("id, post:posts!inner(published)")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  const choisis = melanger((legers ?? [])
-    .filter((r: any) => r.post && (r.post.published ?? true)))
+  // 🎬 23/12 : …sans ce qui est à une école partenaire (son compte ou ses cours) : cela va dans SON fil.
+  const [{ data: legers }, reperes] = await Promise.all([
+    admin
+      .from("community_media")
+      .select("id, course_id, post:posts!inner(published, author_id)")
+      .order("created_at", { ascending: false })
+      .limit(300),
+    reperesEcoles(),
+  ]);
+  const publies = ((legers ?? []) as any[]).filter((r) => r.post && (r.post.published ?? true));
+  const choisis = melanger(pourLaCour(publies, (r) => ({ auteurId: r.post?.author_id ?? null, coursId: r.course_id ?? null }), reperes))
     .slice(0, 60)
     .map((r: any) => r.id as string);
   if (!choisis.length) return { me: user ? { id: user.id } : null, items: [] };
@@ -162,6 +169,71 @@ export async function loadCommunityFeed(): Promise<{ me: { id: string } | null; 
   await enrichirVisiteuses(admin, items, user?.id ?? null);
   await ajouterSonPropre(admin, items);
   return { me: user ? { id: user.id } : null, items };
+}
+
+/**
+ * 🎬 23/12 — Les publications du FIL D'UNE ÉCOLE (identifiants, du plus récent au plus ancien) : celles de son compte
+ * (Reels publiés depuis l'OS avec « Mon feed ») et celles de ses cours (travaux pratiques de ses élèves).
+ */
+async function idsDuFilEcole(admin: ReturnType<typeof createAdminClient>, compteEcole: string, reperes: ReperesEcoles, max: number): Promise<string[]> {
+  const sesCours = [...reperes.cours].filter(([, ecole]) => ecole === compteEcole).map(([cours]) => cours);
+  const leger = "id, created_at, course_id, post:posts!inner(published, author_id)";
+  const [deLEcole, deSesCours] = await Promise.all([
+    admin.from("community_media").select(leger).eq("post.author_id", compteEcole).order("created_at", { ascending: false }).limit(150),
+    sesCours.length
+      ? admin.from("community_media").select(leger).in("course_id", sesCours.slice(0, 300)).order("created_at", { ascending: false }).limit(150)
+      : Promise.resolve({ data: [] as any[] }),
+  ]);
+  const lignes = [...((deLEcole.data ?? []) as any[]), ...((deSesCours.data ?? []) as any[])]
+    .filter((r) => r.post && (r.post.published ?? true))
+    .filter((r) => vaDansLeFilDe({ auteurId: r.post?.author_id ?? null, coursId: r.course_id ?? null }, compteEcole, reperes))
+    .map((r) => ({ id: r.id as string, createdAt: String(r.created_at ?? "") }));
+  return trierFil(lignes, max).map((r) => r.id);
+}
+
+/** Le détail des publications d'un fil d'école, dans l'ordre donné ; les siennes portent son nom et son logo. */
+async function detailFilEcole(admin: ReturnType<typeof createAdminClient>, ids: string[], compteEcole: string, ecole: Ecole, meId: string): Promise<CommunityItem[]> {
+  if (!ids.length) return [];
+  const run = (sel: string) => admin.from("community_media").select(sel).in("id", ids);
+  let { data: rows, error } = await run(SELECT);
+  if (isMissingMusicColumn(error)) ({ data: rows } = await run(SELECT_BASE));
+  const parId = new Map((rows ?? []).map((r: any) => [r.id as string, r]));
+  return ids
+    .map((id) => parId.get(id))
+    .filter((r: any) => r && r.post && (r.post.published ?? true))
+    .map((r: any) => {
+      const it = mapRow(r, meId);
+      if (it.author.id === compteEcole) {
+        // Une publication de l'école : son nom (jamais « Arazzo ») et son logo si le compte n'a pas de photo.
+        it.etiquette = ecole.nom;
+        it.author = { ...it.author, nom: ecole.nom, avatar_url: it.author.avatar_url ?? ecole.logo_url };
+      }
+      return it;
+    });
+}
+
+/** Le fil d'une école (/ecole/<nom>/fil) : ouvert à tous, comme La Cour ; ses publications seulement. */
+export async function loadFilEcole(compteEcole: string, ecole: Ecole): Promise<{ me: { id: string } | null; items: CommunityItem[] }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const admin = createAdminClient();
+  const reperes = await reperesEcoles();
+  const ids = await idsDuFilEcole(admin, compteEcole, reperes, 60);
+  const items = await detailFilEcole(admin, ids, compteEcole, ecole, user?.id ?? "");
+  await enrichirVisiteuses(admin, items, user?.id ?? null);
+  await ajouterSonPropre(admin, items);
+  return { me: user ? { id: user.id } : null, items };
+}
+
+/** L'aperçu du fil sur la page de l'école (/ecole/<nom>) : les dernières publications, sans lire la session. */
+export async function apercuFilEcole(compteEcole: string, ecole: Ecole, max = 6): Promise<CommunityItem[]> {
+  try {
+    const admin = createAdminClient();
+    const ids = await idsDuFilEcole(admin, compteEcole, await reperesEcoles(), max);
+    return await detailFilEcole(admin, ids, compteEcole, ecole, "");
+  } catch {
+    return []; // la page de l'école s'affiche sans l'aperçu
+  }
 }
 
 /**
@@ -368,13 +440,15 @@ export async function loadResultatsRecents(): Promise<import("@/lib/resultats").
   const depuis = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
   const { data, error } = await admin
     .from("community_media")
-    .select("id, media_kind, media_url, bunny_video_id, thumbnail_url, created_at, post:posts!inner(content, published, author:users(id, nom, username, avatar_url, role, roles))")
+    .select("id, media_kind, media_url, bunny_video_id, thumbnail_url, created_at, course_id, post:posts!inner(content, published, author:users(id, nom, username, avatar_url, role, roles))")
     .eq("source_type", "student_result")
     .gte("created_at", depuis)
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) return [];
-  return ((data ?? []) as any[])
+  // 🎬 23/12 : un résultat fait dans un cours d'école reste dans le fil de l'école.
+  const reperes = await reperesEcoles();
+  return pourLaCour((data ?? []) as any[], (r) => ({ auteurId: r.post?.author?.id ?? null, coursId: r.course_id ?? null }), reperes)
     .filter((r) => r.post && (r.post.published ?? true) && r.post.author)
     .map((r) => ({
       id: r.id as string,

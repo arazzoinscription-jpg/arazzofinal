@@ -43,6 +43,18 @@ export interface CommunityItem {
   defi?: string | null;
   /** « J'aimerais apprendre ce modèle » déjà touché par la personne connectée (migration 103). */
   envie?: boolean;
+  /** 🎬 23/12 — Le libellé affiché à la place de celui de la source (fil d'une école : son nom, jamais « Arazzo »). */
+  etiquette?: string;
+}
+
+/** 🎬 23/12 — La marque d'un fil qui n'est pas La Cour (le fil d'une école partenaire). */
+export interface MarqueFil {
+  /** Le nom affiché en haut du fil et dans les invitations. */
+  nom: string;
+  /** Où mène le nom (la page de l'école). */
+  lien: string;
+  /** L'adresse du fil (partage, retour après connexion). */
+  fil: string;
 }
 
 const SOURCE_LABEL: Record<SourceType, string> = {

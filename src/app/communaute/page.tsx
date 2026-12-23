@@ -16,6 +16,8 @@ import { MemoirePositionFeed } from "@/components/community/memoire-position-fee
 import { SignalPresenceMembre } from "@/components/presence/membres";
 import { BarreStories } from "@/components/stories/barre-stories";
 import { enseignantesDe, storiesActives } from "@/lib/stories/load";
+import { reperesEcoles } from "@/lib/ecole-serveur";
+import { storiesPourLaCour } from "@/lib/fil-ecole";
 import { getRoles } from "@/lib/roles";
 import { avatarSur } from "@/lib/classe/vue";
 import type { ReactNode } from "react";
@@ -47,14 +49,17 @@ export default async function CommunautePage() {
   if (me) {
     const admin = createAdminClient();
     // Rôle, direct en cours et stories : lus EN MÊME TEMPS (avant : l'un après l'autre).
-    const [{ data: prof }, enDirect, stories, enseignantes, inscriptions, { data: { user: compte } }] = await Promise.all([
+    const [{ data: prof }, enDirect, toutesStories, enseignantes, inscriptions, { data: { user: compte } }, reperes] = await Promise.all([
       admin.from("users").select("nom, role, roles, avatar_url").eq("id", me.id).maybeSingle(),
       getActiveLiveForViewer(admin, me.id),
       storiesActives(admin, null),
       enseignantesDe(admin, me.id),
       admin.from("enrollments").select("id", { count: "exact", head: true }).eq("user_id", me.id),
       (await createClient()).auth.getUser(),
+      reperesEcoles(),
     ]);
+    // 🎬 23/12 : les Stories d'une école partenaire vont dans SON fil (/ecole/<nom>/fil), jamais dans La Cour.
+    const stories = storiesPourLaCour(toutesStories, reperes);
     role = prof?.role ?? "eleve";
     monEspace = espaceAccueil(getRoles(prof), "lien");
     live = enDirect;

@@ -15,7 +15,7 @@ import { getPostComments } from "@/app/actions/community";
 import { basculerEnvie } from "@/app/actions/visiteuses";
 import { addFacebookVideo } from "@/app/actions/community-upload";
 import { toast } from "@/components/ui/toast";
-import { sourceLabel, isFacebookVideoUrl, facebookEmbedSrc, type CommunityItem } from "@/lib/community-types";
+import { sourceLabel, isFacebookVideoUrl, facebookEmbedSrc, type CommunityItem, type MarqueFil } from "@/lib/community-types";
 import { cdnImage } from "@/lib/storage-cdn";
 import { pickTrackForKey } from "@/lib/feed-music";
 import { FeedWelcome } from "@/components/community/feed-welcome";
@@ -44,7 +44,9 @@ interface Comment {
   audioUrl?: string | null; audioDuree?: number | null;
 }
 
-export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, isGuest = false, welcome = null, stories = null, monEspace = "/mon-espace" }: { items: CommunityItem[]; meId: string; bunnyLibraryId: string; canModerate?: boolean; isGuest?: boolean; welcome?: { promo: Promo | null; page: Record<string, any> | null } | null; stories?: ReactNode; monEspace?: string }) {
+// 🎬 23/12 — `marque` : le fil d'une école partenaire (/ecole/<nom>/fil) — son nom à la place d'« Arazzo », pas de
+// bouton « Partager une vidéo Facebook » (il publie dans La Cour), et les liens ramènent à SON fil.
+export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, isGuest = false, welcome = null, stories = null, monEspace = "/mon-espace", marque = null }: { items: CommunityItem[]; meId: string; bunnyLibraryId: string; canModerate?: boolean; isGuest?: boolean; welcome?: { promo: Promo | null; page: Record<string, any> | null } | null; stories?: ReactNode; monEspace?: string; marque?: MarqueFil | null }) {
   const router = useRouter();
   // « Mon espace » préparé EN ARRIÈRE-PLAN pendant qu'on regarde La Cour : le passage au tableau de bord est immédiat.
   useEffect(() => {
@@ -158,16 +160,30 @@ export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, i
       <div className="flex items-center gap-2 px-3">
         <button onClick={() => router.back()} aria-label="Retour"
           className="w-9 h-9 grid place-items-center rounded-full bg-black/40 text-white backdrop-blur shrink-0"><ArrowLeft size={18} /></button>
-        <Link href="/" className="font-playfair text-white font-bold text-base drop-shadow shrink-0">Arazzo</Link>
+        <Link href={marque?.lien ?? "/"} className="font-playfair text-white font-bold text-base drop-shadow min-w-0 truncate">{marque?.nom ?? "Arazzo"}</Link>
         <div className="flex-1" />
         <Link href={isGuest ? "/register" : monEspace} aria-label={isGuest ? "S'inscrire" : "Mon espace"}
           className="w-9 h-9 grid place-items-center rounded-full bg-black/40 text-white backdrop-blur shrink-0"><LayoutGrid size={17} /></Link>
-        <button onClick={() => (isGuest ? setGate("soft") : setFbOpen(true))} aria-label="Partager une vidéo Facebook"
-          className="w-9 h-9 grid place-items-center rounded-full bg-[#1877F2] text-white shrink-0"><Facebook size={17} /></button>
+        {marque ? null : (
+          <button onClick={() => (isGuest ? setGate("soft") : setFbOpen(true))} aria-label="Partager une vidéo Facebook"
+            className="w-9 h-9 grid place-items-center rounded-full bg-[#1877F2] text-white shrink-0"><Facebook size={17} /></button>
+        )}
       </div>
       {stories ? <div className="pt-2">{stories}</div> : null}
     </div>
   );
+
+  if (items.length === 0 && marque) {
+    return (
+      <div className="fixed inset-0 bg-[#0b0818] text-white flex flex-col items-center justify-center gap-4 px-8 text-center">
+        <Scissors className="text-orange-400" size={44} />
+        <h1 className="font-playfair text-2xl font-bold">Le fil de {marque.nom} arrive bientôt</h1>
+        <p className="text-white/60 font-dm max-w-sm">Les vidéos et les Stories de l&apos;école paraîtront ici.</p>
+        {stories ? <div className="w-full max-w-md">{stories}</div> : null}
+        <Link href={marque.lien} className="mt-2 bg-orange-DEFAULT text-white px-6 py-3 rounded-xl font-semibold">Voir la page de l&apos;école</Link>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -212,6 +228,7 @@ export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, i
           onGuest={() => setGate("soft")}
           onActive={() => activate(it.id)}
           onOpenComments={() => (isGuest ? setGate("soft") : setCommentPost(it.postId))}
+          marque={marque}
         />
       ))}
 
@@ -221,7 +238,7 @@ export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, i
 
       {fbOpen && <Portal><FacebookAddSheet onClose={() => setFbOpen(false)} /></Portal>}
 
-      {gate && <Portal><GuestGate onClose={() => setGate(null)} /></Portal>}
+      {gate && <Portal><GuestGate onClose={() => setGate(null)} marque={marque} /></Portal>}
 
       {/* Accueil des nouvelles visiteuses : le test de niveau après 2-3 s de défilement, un code promo en cadeau. */}
       {isGuest && (
@@ -245,7 +262,7 @@ function Portal({ children }: { children: ReactNode }) {
 }
 
 /** Invitation à se connecter pour les visiteurs : douce et TOUJOURS refermable (le feed n'est jamais bloqué). */
-function GuestGate({ onClose }: { onClose: () => void }) {
+function GuestGate({ onClose, marque = null }: { onClose: () => void; marque?: MarqueFil | null }) {
   return (
     <div className="fixed inset-0 z-[70] flex items-end sm:items-center sm:justify-center" onClick={onClose}>
       <div className="absolute inset-0 bg-black/55" />
@@ -253,7 +270,7 @@ function GuestGate({ onClose }: { onClose: () => void }) {
         className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 pb-[max(24px,env(safe-area-inset-bottom))] text-center">
         <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-DEFAULT text-white mb-4"><Scissors size={26} /></span>
         <h3 className="font-playfair text-2xl font-bold text-violet-950 mb-2">
-          Rejoins La Cour Arazzo
+          {marque ? `Rejoins ${marque.nom}` : "Rejoins La Cour Arazzo"}
         </h3>
         <p className="text-gray-600 font-dm text-sm mb-5">
           Inscris-toi gratuitement pour aimer, commenter, publier tes travaux et profiter des cours de modélisme.
@@ -262,7 +279,7 @@ function GuestGate({ onClose }: { onClose: () => void }) {
           <Link href="/register" className="w-full inline-flex items-center justify-center gap-2 bg-orange-DEFAULT text-white py-3 rounded-2xl font-bold hover:bg-orange-600 transition-colors">
             S'inscrire gratuitement <ArrowRight size={18} />
           </Link>
-          <Link href="/login?redirect=/communaute" className="w-full inline-flex items-center justify-center gap-2 border-2 border-violet-200 text-violet-700 py-2.5 rounded-2xl font-semibold hover:bg-violet-50 transition-colors">
+          <Link href={`/login?redirect=${encodeURIComponent(marque?.fil ?? "/communaute")}`} className="w-full inline-flex items-center justify-center gap-2 border-2 border-violet-200 text-violet-700 py-2.5 rounded-2xl font-semibold hover:bg-violet-50 transition-colors">
             J'ai déjà un compte
           </Link>
           <button onClick={onClose} className="text-sm text-gray-400 font-dm mt-1 hover:text-gray-600">Plus tard</button>
@@ -329,12 +346,12 @@ function FacebookAddSheet({ onClose }: { onClose: () => void }) {
 }
 
 function Slide({
-  item, active, preload = false, near = true, muted, onToggleMute, astuceSon = false, bunnyLibraryId, meId, canModerate, isGuest, onGuest, onActive, onOpenComments,
+  item, active, preload = false, near = true, muted, onToggleMute, astuceSon = false, bunnyLibraryId, meId, canModerate, isGuest, onGuest, onActive, onOpenComments, marque = null,
 }: {
   item: CommunityItem; active: boolean; preload?: boolean; near?: boolean; muted: boolean; onToggleMute: () => void;
   astuceSon?: boolean; bunnyLibraryId: string;
   meId: string; canModerate: boolean; isGuest: boolean; onGuest: () => void;
-  onActive: () => void; onOpenComments: () => void;
+  onActive: () => void; onOpenComments: () => void; marque?: MarqueFil | null;
 }) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
@@ -359,12 +376,14 @@ function Slide({
 
   const isOwner = item.author.id === meId;
   // Lien partageable + attribution « filigrane » Arazzo.
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/communaute` : "https://www.formation-arazzo.store/communaute";
-  const shareText = `${item.caption ? item.caption + " — " : ""}🧵 via Arazzo Formation`;
+  const cheminPartage = marque?.fil ?? "/communaute";
+  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}${cheminPartage}` : `https://www.formation-arazzo.store${cheminPartage}`;
+  const signature = marque?.nom ?? "Arazzo Formation";
+  const shareText = `${item.caption ? item.caption + " — " : ""}🧵 via ${signature}`;
 
   async function nativeShare() {
     try {
-      if (navigator.share) { await navigator.share({ title: "Arazzo Formation", text: shareText, url: shareUrl }); setShareOpen(false); return true; }
+      if (navigator.share) { await navigator.share({ title: signature, text: shareText, url: shareUrl }); setShareOpen(false); return true; }
     } catch { /* annulé */ }
     return false;
   }
@@ -621,7 +640,7 @@ function Slide({
       <div className="absolute left-4 right-20 bottom-24 z-20 text-white">
         {item.defi ? null : (
           <span className="inline-block text-[11px] font-bold uppercase tracking-wide bg-white/15 backdrop-blur px-2 py-0.5 rounded-full mb-2">
-            {sourceLabel(item.sourceType)}
+            {item.etiquette ?? sourceLabel(item.sourceType)}
           </span>
         )}
         {item.defi ? (

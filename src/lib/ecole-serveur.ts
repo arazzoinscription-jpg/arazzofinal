@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin, isFormateur } from "@/lib/roles";
 import { lireParIds } from "@/lib/student-care/paginate";
 import { lireEcole, limiteeASesEleves, type Ecole } from "@/lib/ecole";
+import { AUCUNE_ECOLE, ecolesDeLEleve, type ReperesEcoles } from "@/lib/fil-ecole";
 
 type Admin = ReturnType<typeof createAdminClient>;
 export type FormatriceEcole = { id: string; nom: string | null; ecole: Ecole };
@@ -33,6 +34,45 @@ async function chargerFormatricesEcoles(): Promise<FormatriceEcole[]> {
 }
 
 export const formatricesEcoles = unstable_cache(chargerFormatricesEcoles, ["formatrices-ecoles-v1"], { revalidate: 300, tags: ["ecoles"] });
+
+/** Les cours des écoles : [course_id, compte de l'école]. Gardé 5 minutes, comme la liste des écoles. */
+async function chargerCoursDesEcoles(): Promise<[string, string][]> {
+  const ecoles = await formatricesEcoles();
+  if (!ecoles.length) return [];
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("courses").select("id, formateur_id").in("formateur_id", ecoles.map((f) => f.id)).limit(5000);
+  if (error) throw new Error(`Cours des écoles illisibles : ${error.message}`);
+  return ((data ?? []) as { id: string; formateur_id: string | null }[])
+    .filter((c) => c.formateur_id)
+    .map((c) => [c.id, c.formateur_id as string]);
+}
+
+const coursDesEcoles = unstable_cache(chargerCoursDesEcoles, ["cours-des-ecoles-v1"], { revalidate: 300, tags: ["ecoles"] });
+
+/**
+ * 🎬 23/12 — Les repères du « fil de chaque école » : les comptes des écoles et leurs cours (lib/fil-ecole.ts).
+ * En cas de panne : aucun repère (La Cour s'affiche comme avant ; elle ne doit jamais tomber pour ça).
+ */
+export async function reperesEcoles(): Promise<ReperesEcoles> {
+  try {
+    const [ecoles, cours] = await Promise.all([formatricesEcoles(), coursDesEcoles()]);
+    return { comptes: new Set(ecoles.map((f) => f.id)), cours: new Map(cours) };
+  } catch {
+    return AUCUNE_ECOLE;
+  }
+}
+
+/** 🎬 23/12 — Les écoles dont une élève suit au moins un cours (bouton « Le fil de mon école ») ; en panne, aucune. */
+export async function ecolesDesCours(coursSuivis: readonly string[]): Promise<Ecole[]> {
+  if (!coursSuivis.length) return [];
+  try {
+    const [ecoles, reperes] = await Promise.all([formatricesEcoles(), reperesEcoles()]);
+    const ids = ecolesDeLEleve(coursSuivis, reperes);
+    return ids.map((id) => ecoles.find((f) => f.id === id)?.ecole).filter((e): e is Ecole => Boolean(e));
+  } catch {
+    return [];
+  }
+}
 
 /** Les comptes des écoles ; en cas de panne, aucun (le catalogue d'Arazzo ne doit jamais tomber pour ça). */
 export async function idsFormatricesEcoles(): Promise<Set<string>> {
