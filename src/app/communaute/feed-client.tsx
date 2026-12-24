@@ -279,7 +279,7 @@ function GuestGate({ onClose, marque = null }: { onClose: () => void; marque?: M
           <Link href="/register" className="w-full inline-flex items-center justify-center gap-2 bg-orange-DEFAULT text-white py-3 rounded-2xl font-bold hover:bg-orange-600 transition-colors">
             S'inscrire gratuitement <ArrowRight size={18} />
           </Link>
-          <Link href={`/login?redirect=${encodeURIComponent(marque?.fil ?? "/communaute")}`} className="w-full inline-flex items-center justify-center gap-2 border-2 border-violet-200 text-violet-700 py-2.5 rounded-2xl font-semibold hover:bg-violet-50 transition-colors">
+          <Link href={`${marque ? `${marque.lien}/connexion` : "/login"}?redirect=${encodeURIComponent(marque?.fil ?? "/communaute")}`} className="w-full inline-flex items-center justify-center gap-2 border-2 border-violet-200 text-violet-700 py-2.5 rounded-2xl font-semibold hover:bg-violet-50 transition-colors">
             J'ai déjà un compte
           </Link>
           <button onClick={onClose} className="text-sm text-gray-400 font-dm mt-1 hover:text-gray-600">Plus tard</button>
