@@ -35,7 +35,9 @@ export default async function ConnexionEcole({ params }: Params) {
     <>
       <ThemeEcole ecole={ecole} />
       <LoginForm lang={lang} ecole={{ nom: ecole.nom, logo_url: ecole.logo_url, page: cheminPageEcole(ecole.slug) }}
-        dejaConnectee={user ? masquerIdentifiant(user.email) : null} />
+        // 24/12 : connectée au compte d'une AUTRE école, elle demande le sien — jamais « continuer » avec l'autre.
+        autreEcole={Boolean(sienne)}
+        dejaConnectee={user && !sienne ? masquerIdentifiant(user.email) : null} />
     </>
   );
 }

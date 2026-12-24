@@ -78,6 +78,17 @@ test("la connexion de l'école : son adresse, un compte jamais montré en entier
   assert.equal(masquerIdentifiant(null), "votre compte");
 });
 
+test("la connexion d'une école ne propose jamais de continuer avec le compte d'une autre école", () => {
+  const page = lire("../app/ecole/[slug]/connexion/page.tsx");
+  // Son propre compte : directement son espace. Une autre école : le message, sans l'adresse de l'autre.
+  assert.match(page, /if \(sienne\?\.slug === params\.slug\) redirect\("\/formateur"\);/);
+  assert.match(page, /autreEcole=\{Boolean\(sienne\)\}/);
+  assert.match(page, /dejaConnectee=\{user && !sienne \? masquerIdentifiant\(user\.email\) : null\}/);
+  const form = lire("../app/(auth)/login/login-form.tsx");
+  assert.match(form, /dejaConnectee && !autreEcole && \(/);
+  assert.equal(form.match(/autre: \(n: string\) => /g)?.length, 3, "français, arabe, anglais");
+});
+
 test("une école n'a pas d'espace élève : ni lien, ni page, et la déconnexion la ramène chez elle", () => {
   const dash = lire("../app/dashboard/layout.tsx");
   assert.ok(dash.indexOf("SuspendedScreen status") < dash.indexOf('redirect("/formateur")'), "un compte bloqué voit d'abord son écran");

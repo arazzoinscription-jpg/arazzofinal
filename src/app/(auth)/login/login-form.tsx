@@ -24,7 +24,7 @@ const T = {
     otherDevice: "Votre compte vient d'être utilisé sur un autre appareil. Pour votre sécurité, reconnectez-vous ici.",
     sentTitle: "Lien envoyé !", sentBody: "Vérifiez votre boîte mail et cliquez sur le lien pour vous connecter.",
     back: "← Revenir à la connexion", show: "Afficher le mot de passe", hide: "Masquer le mot de passe",
-    ecole: { titre: "Se connecter", sous: "Votre e-mail et votre mot de passe, c’est tout.", deja: "Vous êtes déjà connectée avec", continuer: "Continuer avec ce compte", nouvelle: "Nouvelle élève ?", creer: "Créer mon compte", retour: "← La page de l’école" },
+    ecole: { titre: "Se connecter", sous: "Votre e-mail et votre mot de passe, c’est tout.", autre: (n: string) => `Ce navigateur est encore ouvert sur le compte d’une autre école. Entrez l’e-mail et le mot de passe de ${n} : son compte prendra la place.`, deja: "Vous êtes déjà connectée avec", continuer: "Continuer avec ce compte", nouvelle: "Nouvelle élève ?", creer: "Créer mon compte", retour: "← La page de l’école" },
   },
   ar: {
     home: "الصفحة الرئيسية", title: "مرحبًا بعودتك", subtitle: "سجّلي الدخول إلى مساحتك للخياطة.",
@@ -35,7 +35,7 @@ const T = {
     otherDevice: "تم استخدام حسابك على جهاز آخر. لأمانك، يرجى تسجيل الدخول من جديد هنا.",
     sentTitle: "تم إرسال الرابط!", sentBody: "تحقّقي من بريدك واضغطي على الرابط لتسجيل الدخول.",
     back: "← العودة لتسجيل الدخول", show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور",
-    ecole: { titre: "تسجيل الدخول", sous: "بريدك الإلكتروني وكلمة المرور، هذا كل شيء.", deja: "أنتِ متصلة بالفعل بـ", continuer: "المتابعة بهذا الحساب", nouvelle: "طالبة جديدة؟", creer: "إنشاء حسابي", retour: "صفحة المدرسة ←" },
+    ecole: { titre: "تسجيل الدخول", sous: "بريدك الإلكتروني وكلمة المرور، هذا كل شيء.", autre: (n: string) => `هذا المتصفح ما زال مفتوحًا على حساب مدرسة أخرى. أدخلي البريد الإلكتروني وكلمة المرور الخاصين بـ ${n} وسيحلّ حسابها محلّه.`, deja: "أنتِ متصلة بالفعل بـ", continuer: "المتابعة بهذا الحساب", nouvelle: "طالبة جديدة؟", creer: "إنشاء حسابي", retour: "صفحة المدرسة ←" },
   },
   en: {
     home: "Arazzo home", title: "Welcome back", subtitle: "Sign in to your couture space.",
@@ -46,7 +46,7 @@ const T = {
     otherDevice: "Your account was just used on another device. For your security, please sign in again here.",
     sentTitle: "Link sent!", sentBody: "Check your inbox and click the link to sign in.",
     back: "← Back to sign in", show: "Show password", hide: "Hide password",
-    ecole: { titre: "Sign in", sous: "Your email and password, that’s all.", deja: "You are already signed in as", continuer: "Continue with this account", nouvelle: "New student?", creer: "Create my account", retour: "← The school’s page" },
+    ecole: { titre: "Sign in", sous: "Your email and password, that’s all.", autre: (n: string) => `This browser is still signed in to another school’s account. Enter the email and password of ${n} to switch to it.`, deja: "You are already signed in as", continuer: "Continue with this account", nouvelle: "New student?", creer: "Create my account", retour: "← The school’s page" },
   },
 } as const;
 
@@ -74,11 +74,13 @@ export function identifiantVersEmail(saisie: string): string {
 /** 🔑 24/12 — La connexion d'une école partenaire (/ecole/<nom>/connexion) : son logo, e-mail + mot de passe, rien d'autre. */
 export type EcoleConnexion = { nom: string; logo_url: string | null; page: string };
 
-export function LoginForm({ lang = "fr", ecole = null, dejaConnectee = null }: {
+export function LoginForm({ lang = "fr", ecole = null, dejaConnectee = null, autreEcole = false }: {
   lang?: Lang;
   ecole?: EcoleConnexion | null;
   /** Le compte déjà ouvert dans ce navigateur (masqué), quand ce n'est pas celui de l'école. */
   dejaConnectee?: string | null;
+  /** Le navigateur est ouvert sur le compte d'une AUTRE école : on ne propose pas de « continuer » avec lui. */
+  autreEcole?: boolean;
 }) {
   const t = T[lang];
   const [email, setEmail] = useState("");
@@ -208,7 +210,12 @@ export function LoginForm({ lang = "fr", ecole = null, dejaConnectee = null }: {
           </>
         )}
 
-        {ecole && dejaConnectee && (
+        {ecole && autreEcole && (
+          <p role="status" className="w-full mb-4 rounded-xl bg-cream-50 border border-cream-200 px-4 py-3 text-sm text-violet-950/80 font-dm text-center">
+            {t.ecole.autre(ecole.nom)}
+          </p>
+        )}
+        {ecole && dejaConnectee && !autreEcole && (
           <div className="w-full mb-4 rounded-xl bg-cream-50 border border-cream-200 px-4 py-3 text-sm text-violet-950/80 font-dm text-center">
             {t.ecole.deja} <b dir="ltr">{dejaConnectee}</b>.{" "}
             <a href="/mon-espace" className="font-semibold text-orange-600 hover:underline">{t.ecole.continuer}</a>
