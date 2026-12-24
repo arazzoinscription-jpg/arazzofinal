@@ -8,7 +8,7 @@ import { BarreStories } from "@/components/stories/barre-stories";
 import { ThemeEcole } from "@/components/ecole/theme-ecole";
 import { loadFilEcole } from "@/lib/community";
 import { ecoleParSlug } from "@/lib/ecole-serveur";
-import { cheminPageEcole, slugValide } from "@/lib/ecole";
+import { deNom, cheminPageEcole, slugValide } from "@/lib/ecole";
 import { cheminFilEcole } from "@/lib/fil-ecole";
 import { storiesActives } from "@/lib/stories/load";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,7 +23,7 @@ type Params = { params: { slug: string } };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const f = slugValide(params.slug) ? await ecoleParSlug(params.slug).catch(() => null) : null;
   if (!f) return { title: "École introuvable — Arazzo" };
-  return { title: `Le fil de ${f.ecole.nom}`, description: `Les vidéos et les Stories de ${f.ecole.nom}.` };
+  return { title: `Le fil ${deNom(f.ecole.nom)}`, description: `Les vidéos et les Stories ${deNom(f.ecole.nom)}.` };
 }
 
 export default async function FilEcolePage({ params }: Params) {
@@ -49,7 +49,7 @@ export default async function FilEcolePage({ params }: Params) {
     const pourBarre = stories.map((s) => (s.userId === formatrice.id ? { ...s, nom: ecole.nom, avatar: s.avatar ?? ecole.logo_url } : s));
     if (pourBarre.length) {
       barreStories = (
-        <BarreStories variante="feed" titre={`Stories de ${ecole.nom}`} stories={pourBarre} meId={me.id} ajout={false}
+        <BarreStories variante="feed" titre={`Stories ${deNom(ecole.nom)}`} stories={pourBarre} meId={me.id} ajout={false}
           moderation={moderation} bibliotheque={FEED_LIBRARY_ID} />
       );
     }

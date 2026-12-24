@@ -1,3 +1,4 @@
+import { deNom } from "@/lib/ecole";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin, isFormateur, isPatronniste } from "@/lib/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -39,7 +40,7 @@ const BOUTONS: Record<string, { classe: string; cours: string; aucun: string }> 
 
 /** 🎬 23/12 — Le bouton vers le fil de l'école d'une élève inscrite à un cours d'école partenaire. */
 const FIL_ECOLE: Record<string, { titre: (nom: string) => string; sous: string }> = {
-  fr: { titre: (nom) => `Le fil de ${nom}`, sous: "Les vidéos et les Stories de ton école" },
+  fr: { titre: (nom) => `Le fil ${deNom(nom)}`, sous: "Les vidéos et les Stories de ton école" },
   ar: { titre: (nom) => `منشورات ${nom}`, sous: "فيديوهات وقصص مدرستك" },
   en: { titre: (nom) => `${nom}'s feed`, sous: "Your school's videos and Stories" },
 };

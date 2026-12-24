@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cheminConnexionEcole, lireEcole, type Ecole } from "./ecole";
+import { cheminConnexionEcole, deNom, lireEcole, type Ecole } from "./ecole";
 import { contraste, couleursEcole, cssEcole, lienPolices, policesEcole } from "./identite-ecole";
 import { masquerIdentifiant } from "./identifiant-masque";
 import { marqueDiplome } from "./marque-diplome";
@@ -72,6 +72,7 @@ test("rien de dangereux n'entre dans la feuille de style", () => {
 
 test("la connexion de l'école : son adresse, un compte jamais montré en entier", () => {
   assert.equal(cheminConnexionEcole("zorra"), "/ecole/zorra/connexion");
+  assert.deepEqual([deNom("Atelier Nour"), deNom("École Sara"), deNom("Zorra")], ["d’Atelier Nour", "d’École Sara", "de Zorra"]);
   assert.equal(masquerIdentifiant("sarah@exemple.com"), "sar…@exemple.com");
   assert.equal(masquerIdentifiant("0555123456@tel.formation-arazzo.store"), "0555…56");
   assert.equal(masquerIdentifiant(null), "votre compte");

@@ -122,6 +122,12 @@ export function cheminPageEcole(slug: string): string {
   return `/ecole/${slug}`;
 }
 
+/** « d’Atelier Nour », « de Zorra ». */
+export function deNom(nom: string): string {
+  const n = nom.trim();
+  return /^[aeiouyàâäéèêëîïôöùûü]/i.test(n) ? `d’${n}` : `de ${n}`;
+}
+
 /** 🔑 24/12 — La connexion de l'école : son logo, ses couleurs, un e-mail et un mot de passe. Rien d'autre. */
 export function cheminConnexionEcole(slug: string): string {
   return `/ecole/${slug}/connexion`;

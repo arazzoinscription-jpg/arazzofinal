@@ -1,10 +1,11 @@
 "use client";
 
+import { deNom } from "@/lib/ecole";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, MessageCircle, Volume2, VolumeX, ArrowRight, ArrowLeft, LayoutGrid, Scissors, X, Send, Facebook, Loader2, Check, Share2, Trash2, Link2, MessageCircleMore, Music, Sparkles, Trophy } from "lucide-react";
+import { Heart, MessageCircle, Volume2, VolumeX, ArrowRight, ArrowLeft, LayoutGrid, Scissors, Clapperboard, X, Send, Facebook, Loader2, Check, Share2, Trash2, Link2, MessageCircleMore, Music, Sparkles, Trophy } from "lucide-react";
 import { toggleLike, addComment, addVoiceComment, deletePost } from "@/app/actions/feed";
 import { LecteurVocal, creerEnregistreur, formatEnregistrement } from "@/components/messaging/pieces";
 import { useAutorisationMedia } from "@/components/messaging/guide-autorisation";
@@ -176,8 +177,8 @@ export function FeedClient({ items, meId, bunnyLibraryId, canModerate = false, i
   if (items.length === 0 && marque) {
     return (
       <div className="fixed inset-0 bg-[#0b0818] text-white flex flex-col items-center justify-center gap-4 px-8 text-center">
-        <Scissors className="text-orange-400" size={44} />
-        <h1 className="font-playfair text-2xl font-bold">Le fil de {marque.nom} arrive bientôt</h1>
+        <Clapperboard className="text-orange-400" size={44} />
+        <h1 className="font-playfair text-2xl font-bold">Le fil {deNom(marque.nom)} arrive bientôt</h1>
         <p className="text-white/60 font-dm max-w-sm">Les vidéos et les Stories de l&apos;école paraîtront ici.</p>
         {stories ? <div className="w-full max-w-md">{stories}</div> : null}
         <Link href={marque.lien} className="mt-2 bg-orange-DEFAULT text-white px-6 py-3 rounded-xl font-semibold">Voir la page de l&apos;école</Link>
@@ -268,12 +269,12 @@ function GuestGate({ onClose, marque = null }: { onClose: () => void; marque?: M
       <div className="absolute inset-0 bg-black/55" />
       <div onClick={(e) => e.stopPropagation()}
         className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 pb-[max(24px,env(safe-area-inset-bottom))] text-center">
-        <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-DEFAULT text-white mb-4"><Scissors size={26} /></span>
+        <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-DEFAULT text-white mb-4">{marque ? <Clapperboard size={26} /> : <Scissors size={26} />}</span>
         <h3 className="font-playfair text-2xl font-bold text-violet-950 mb-2">
           {marque ? `Rejoins ${marque.nom}` : "Rejoins La Cour Arazzo"}
         </h3>
         <p className="text-gray-600 font-dm text-sm mb-5">
-          Inscris-toi gratuitement pour aimer, commenter, publier tes travaux et profiter des cours de modélisme.
+          Inscris-toi gratuitement pour aimer, commenter, publier tes travaux et profiter des cours{marque ? "" : " de modélisme"}.
         </p>
         <div className="flex flex-col gap-2.5">
           <Link href="/register" className="w-full inline-flex items-center justify-center gap-2 bg-orange-DEFAULT text-white py-3 rounded-2xl font-bold hover:bg-orange-600 transition-colors">
