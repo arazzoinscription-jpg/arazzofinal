@@ -8,8 +8,9 @@ import { CommunityVideoUploader } from "./video-uploader";
  * Sélecteur de l'élément concerné + uploader (le CTA du feed est dérivé de la source).
  */
 export function CommunityPublisher({
-  sourceType, items, kind,
+  sourceType, items, kind, lieu,
 }: {
+  lieu?: string;
   sourceType: "course_teaser" | "patron_demo";
   items: { id: string; label: string }[];
   kind: "course" | "patron";
@@ -41,6 +42,7 @@ export function CommunityPublisher({
       {/* key=sel : réinitialise l'uploader quand on change d'élément */}
       <CommunityVideoUploader
         key={sel}
+        lieu={lieu}
         sourceType={sourceType}
         courseId={kind === "course" ? sel : undefined}
         patronId={kind === "patron" ? sel : undefined}

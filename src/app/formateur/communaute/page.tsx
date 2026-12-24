@@ -8,7 +8,7 @@ import { lireEcole, limiteeASesEleves } from "@/lib/ecole";
 import { cheminFilEcole } from "@/lib/fil-ecole";
 import { isAdmin as aRoleAdmin } from "@/lib/roles";
 
-export const metadata = { title: "La Cour — Formateur" };
+export const metadata = { title: "Publier une vidéo — Formateur" };
 export const dynamic = "force-dynamic";
 
 export default async function FormateurCommunautePage() {
@@ -37,7 +37,7 @@ export default async function FormateurCommunautePage() {
       <p className="text-sm text-gray-500 dark:text-white/50 mb-6 font-dm">
         Publiez un court teaser (max 3 min) d'une de vos formations sur {ecole ? "le fil de votre école" : "le feed communauté"} pour attirer des élèves. Un bouton « S'inscrire au cours complet » est ajouté automatiquement.
       </p>
-      <CommunityPublisher sourceType="course_teaser" kind="course"
+      <CommunityPublisher sourceType="course_teaser" kind="course" lieu={ecole ? "votre fil" : undefined}
         items={(courses ?? []).map((c) => ({ id: c.id, label: c.titre_fr }))} />
     </div>
   );

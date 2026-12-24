@@ -250,7 +250,7 @@ export function EspaceCommande({ base, niveaux, niveau, changerNiveau, eleves, g
       {horsEspace ? <p className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">Le niveau {niveau} ne fait pas partie de vos cours : les actions collectives ne peuvent pas le viser.</p> : null}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-2.5">
-        <Tuile icone={CalendarPlus} titre="Programmer un live" ton="from-violet-500 to-[#3a0fb0] text-white"
+        <Tuile icone={CalendarPlus} titre="Programmer un live" ton="from-violet-500 to-violet-700 text-white"
           href={`${base}/lives/nouveau${choisi ? `?niveau=${choisi.code}` : ""}`}
           sous={choisi ? `Formulaire pré-rempli : ${choisi.code}` : "Ouvre la programmation"} />
         {direct ? (

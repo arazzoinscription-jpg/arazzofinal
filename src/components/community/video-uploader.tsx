@@ -13,8 +13,10 @@ type Source = "admin" | "course_teaser" | "patron_demo" | "student_reel";
 
 /** Uploader de vidéo communauté vers Bunny Stream via TUS résumable. */
 export function CommunityVideoUploader({
-  sourceType, courseId, patronId, onDone, maxSeconds = 180,
+  sourceType, courseId, patronId, onDone, maxSeconds = 180, lieu = "La Cour",
 }: {
+  /** 🎓 24/12 — où va la vidéo, à l'écran : « votre fil » chez une école partenaire. */
+  lieu?: string;
   sourceType: Source; courseId?: string; patronId?: string; onDone?: () => void; maxSeconds?: number;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ export function CommunityVideoUploader({
           musicUrl: musicUrl || null, sonPropre,
         });
         if (fin.ok) {
-          toast("enAttente" in fin && fin.enAttente ? MESSAGE_EN_ATTENTE : "Vidéo publiée dans La Cour 🎉", "enAttente" in fin && fin.enAttente ? "info" : "success");
+          toast("enAttente" in fin && fin.enAttente ? MESSAGE_EN_ATTENTE : `Vidéo publiée dans ${lieu} 🎉`, "enAttente" in fin && fin.enAttente ? "info" : "success");
           if (previewRef.current) { previewRef.current.pause(); previewRef.current = null; }
           setFile(null); setDuration(null); setCaption(""); setMusicUrl(""); setProgress(null);
           if (fileRef.current) fileRef.current.value = "";
@@ -105,7 +107,7 @@ export function CommunityVideoUploader({
     <div className="bg-white rounded-2xl border border-cream-200 p-5 space-y-4">
       <div className="flex items-center gap-2 text-gray-900">
         <Film size={18} className="text-orange-600" />
-        <h3 className="font-semibold">Publier une vidéo dans La Cour</h3>
+        <h3 className="font-semibold">Publier une vidéo dans {lieu}</h3>
       </div>
 
       <div

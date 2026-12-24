@@ -222,7 +222,7 @@ export async function EcranClasse({ espace, searchParams }: { espace: Espace; se
         </ul>
         <p className="mt-3 text-xs text-gray-500">
           Les couleurs reflètent la <b>dernière activité pédagogique enregistrée</b>, pas la présence. Le <b className="text-emerald-700">point vert</b> sur la photo = élève en ligne en ce moment
-          (une page Arazzo ouverte, sauf si elle a choisi le mode discrète), avec ce qu&apos;elle a indiqué faire : cours théorique, patronage, couture ou modèle en cours.
+          (une page {ecole ? "de la plateforme" : "Arazzo"} ouverte, sauf si elle a choisi le mode discrète), avec ce qu&apos;elle a indiqué faire{ecole ? "" : " : cours théorique, patronage, couture ou modèle en cours"}.
           Seuils réglables dans le <Link href={`${b}/suivi`} className="underline">suivi pédagogique</Link>.
         </p>
       </details>

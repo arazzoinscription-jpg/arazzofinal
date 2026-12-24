@@ -1,3 +1,4 @@
+import { lireEcole } from "@/lib/ecole";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function EditCoursePage({ params }: { params: { id: string } }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  // 🎓 24/12 — le compte d'une école partenaire : ses vidéos vont dans SON fil.
+  const ecole = lireEcole(user?.app_metadata);
   if (!user) redirect("/login");
 
   const { data: prof } = await supabase.from("users").select("role").eq("id", user.id).single();
@@ -109,11 +112,11 @@ export default async function EditCoursePage({ params }: { params: { id: string 
 
       {/* Teaser communauté : courte vidéo éducative → feed + CTA « S'inscrire au cours ». */}
       <div className="mt-8">
-        <h2 className="font-playfair text-xl font-bold text-gray-900 mb-1">Teaser communauté</h2>
+        <h2 className="font-playfair text-xl font-bold text-gray-900 mb-1">{ecole ? "Une vidéo pour votre fil" : "Teaser communauté"}</h2>
         <p className="text-sm text-gray-500 mb-4 font-dm">
-          Publiez une courte vidéo (max 3 min) sur le feed communauté pour attirer des élèves vers cette formation. Un bouton « S'inscrire au cours complet » sera ajouté automatiquement.
+          Publiez une courte vidéo (max 3 min) sur {ecole ? "le fil de votre école" : "le feed communauté"} pour attirer des élèves vers cette formation. Un bouton « S'inscrire au cours complet » sera ajouté automatiquement.
         </p>
-        <CommunityVideoUploader sourceType="course_teaser" courseId={course.id} />
+        <CommunityVideoUploader sourceType="course_teaser" courseId={course.id} lieu={ecole ? "votre fil" : undefined} />
       </div>
     </div>
   );
