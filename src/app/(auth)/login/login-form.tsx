@@ -12,6 +12,7 @@ import { requestPasswordReset } from "@/app/actions/forgot-password";
 import { requestMagicLink } from "@/app/actions/magic-link";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { isRtl, type Lang } from "@/lib/store-i18n";
+import { LogoEcole } from "@/components/ecole/logo-ecole";
 
 const T = {
   fr: {
@@ -23,6 +24,7 @@ const T = {
     otherDevice: "Votre compte vient d'être utilisé sur un autre appareil. Pour votre sécurité, reconnectez-vous ici.",
     sentTitle: "Lien envoyé !", sentBody: "Vérifiez votre boîte mail et cliquez sur le lien pour vous connecter.",
     back: "← Revenir à la connexion", show: "Afficher le mot de passe", hide: "Masquer le mot de passe",
+    ecole: { titre: "Se connecter", sous: "Votre e-mail et votre mot de passe, c’est tout.", deja: "Vous êtes déjà connectée avec", continuer: "Continuer avec ce compte", nouvelle: "Nouvelle élève ?", creer: "Créer mon compte", retour: "← La page de l’école" },
   },
   ar: {
     home: "الصفحة الرئيسية", title: "مرحبًا بعودتك", subtitle: "سجّلي الدخول إلى مساحتك للخياطة.",
@@ -33,6 +35,7 @@ const T = {
     otherDevice: "تم استخدام حسابك على جهاز آخر. لأمانك، يرجى تسجيل الدخول من جديد هنا.",
     sentTitle: "تم إرسال الرابط!", sentBody: "تحقّقي من بريدك واضغطي على الرابط لتسجيل الدخول.",
     back: "← العودة لتسجيل الدخول", show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور",
+    ecole: { titre: "تسجيل الدخول", sous: "بريدك الإلكتروني وكلمة المرور، هذا كل شيء.", deja: "أنتِ متصلة بالفعل بـ", continuer: "المتابعة بهذا الحساب", nouvelle: "طالبة جديدة؟", creer: "إنشاء حسابي", retour: "صفحة المدرسة ←" },
   },
   en: {
     home: "Arazzo home", title: "Welcome back", subtitle: "Sign in to your couture space.",
@@ -43,6 +46,7 @@ const T = {
     otherDevice: "Your account was just used on another device. For your security, please sign in again here.",
     sentTitle: "Link sent!", sentBody: "Check your inbox and click the link to sign in.",
     back: "← Back to sign in", show: "Show password", hide: "Hide password",
+    ecole: { titre: "Sign in", sous: "Your email and password, that’s all.", deja: "You are already signed in as", continuer: "Continue with this account", nouvelle: "New student?", creer: "Create my account", retour: "← The school’s page" },
   },
 } as const;
 
@@ -67,7 +71,15 @@ export function identifiantVersEmail(saisie: string): string {
   return s;
 }
 
-export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
+/** 🔑 24/12 — La connexion d'une école partenaire (/ecole/<nom>/connexion) : son logo, e-mail + mot de passe, rien d'autre. */
+export type EcoleConnexion = { nom: string; logo_url: string | null; page: string };
+
+export function LoginForm({ lang = "fr", ecole = null, dejaConnectee = null }: {
+  lang?: Lang;
+  ecole?: EcoleConnexion | null;
+  /** Le compte déjà ouvert dans ce navigateur (masqué), quand ce n'est pas celui de l'école. */
+  dejaConnectee?: string | null;
+}) {
   const t = T[lang];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -131,7 +143,7 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
 
     const redirect = new URLSearchParams(window.location.search).get("redirect");
     // Le premier espace selon le compte : formatrice → espace formateur ; élève → le feed communauté.
-    const target = redirect && redirect.startsWith("/") ? redirect : "/mon-espace?depuis=connexion";
+    const target = redirect && redirect.startsWith("/") ? redirect : ecole ? "/mon-espace" : "/mon-espace?depuis=connexion";
     // Navigation « dure » (rechargement complet) plutôt que router.push() :
     // garantit que le middleware/serveur reçoivent immédiatement les cookies de
     // session fraîchement posés. Corrige le blocage en PWA où l'app restait figée
@@ -174,14 +186,34 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
         style={{ backgroundImage: "linear-gradient(to right, rgba(91,22,249,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(91,22,249,0.035) 1px, transparent 1px)", backgroundSize: "27px 27px" }} />
 
       <div className="relative w-full max-w-sm bg-white rounded-3xl ring-1 ring-violet-950/10 shadow-[0_34px_80px_-40px_rgba(43,18,69,0.55)] p-8 flex flex-col items-center text-violet-950">
-        <Link href="/" aria-label={t.home}
-          className="flex items-center justify-center w-14 h-14 rounded-2xl bg-cream-50 ring-1 ring-violet-950/10 shadow-sm mb-5">
-          <img src="/images/arazzo-icon.png" alt="Arazzo" className="w-10 h-10 rounded-xl" />
-        </Link>
+        {ecole ? (
+          <>
+            <Link href={ecole.page} className="flex flex-col items-center gap-3 mb-5">
+              <LogoEcole ecole={ecole} className="w-20 h-20 rounded-2xl p-2 text-3xl ring-1 ring-violet-950/10" />
+              <span className="font-ecole text-2xl leading-tight text-center">{ecole.nom}</span>
+            </Link>
+            <h1 className="text-lg font-bold mb-1 text-center">{t.ecole.titre}</h1>
+            <p className="text-violet-950/60 text-sm mb-6 text-center font-dm">{t.ecole.sous}</p>
+          </>
+        ) : (
+          <>
+            <Link href="/" aria-label={t.home}
+              className="flex items-center justify-center w-14 h-14 rounded-2xl bg-cream-50 ring-1 ring-violet-950/10 shadow-sm mb-5">
+              <img src="/images/arazzo-icon.png" alt="Arazzo" className="w-10 h-10 rounded-xl" />
+            </Link>
 
-        <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-orange-600 mb-2">N° 01 · Atelier</span>
-        <h1 className="font-playfair text-2xl font-bold mb-1 text-center">{t.title}</h1>
-        <p className="text-violet-950/55 text-sm mb-7 text-center font-dm">{t.subtitle}</p>
+            <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-orange-600 mb-2">N° 01 · Atelier</span>
+            <h1 className="font-playfair text-2xl font-bold mb-1 text-center">{t.title}</h1>
+            <p className="text-violet-950/55 text-sm mb-7 text-center font-dm">{t.subtitle}</p>
+          </>
+        )}
+
+        {ecole && dejaConnectee && (
+          <div className="w-full mb-4 rounded-xl bg-cream-50 border border-cream-200 px-4 py-3 text-sm text-violet-950/80 font-dm text-center">
+            {t.ecole.deja} <b dir="ltr">{dejaConnectee}</b>.{" "}
+            <a href="/mon-espace" className="font-semibold text-orange-600 hover:underline">{t.ecole.continuer}</a>
+          </div>
+        )}
 
         {notice && (
           <div className="w-full mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 font-dm text-center">
@@ -233,6 +265,7 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
               {loading ? t.signingIn : <>{t.signIn} <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform rtl:rotate-180" /></>}
             </button>
 
+            {!ecole && (<>
             <div className="flex items-center w-full my-2">
               <div className="flex-grow border-t border-dashed border-cream-300" />
               <span className="mx-3 text-xs text-violet-950/40 font-dm">{t.or}</span>
@@ -245,13 +278,15 @@ export function LoginForm({ lang = "fr" }: { lang?: Lang }) {
               className="w-full inline-flex items-center justify-center gap-2 border-2 border-cream-200 text-violet-950/80 font-semibold py-2.5 rounded-xl hover:border-violet-400 hover:text-violet-700 transition-colors disabled:opacity-50">
               <Sparkles className="w-4 h-4 text-orange-500" /> {t.magic}
             </button>
+            </>)}
           </form>
         )}
 
         <p className="text-center text-sm text-violet-950/50 mt-6">
-          {t.noAccount}{" "}
-          <Link href="/register" className="text-orange-600 font-semibold hover:underline">{t.register}</Link>
+          {ecole ? t.ecole.nouvelle : t.noAccount}{" "}
+          <Link href="/register" className="text-orange-600 font-semibold hover:underline">{ecole ? t.ecole.creer : t.register}</Link>
         </p>
+        {ecole && <Link href={ecole.page} className="mt-3 text-sm text-violet-950/50 hover:underline">{t.ecole.retour}</Link>}
       </div>
     </div>
   );

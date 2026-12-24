@@ -45,7 +45,7 @@ export function Communication({ base, eleve, modele, serviceEmail }: {
           </label>
         </div>
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={() => ouvrirMessagerie({ id: eleve.id, nom: eleve.nom, texte })} className={`${bouton} bg-[#5B16F9] text-white hover:bg-[#4a10d0]`}>
+          <button type="button" onClick={() => ouvrirMessagerie({ id: eleve.id, nom: eleve.nom, texte })} className={`${bouton} bg-violet-500 text-white hover:bg-violet-600`}>
             <MessageCircle size={16} /> Message interne du site
           </button>
           <p className="text-[11px] text-gray-500 -mt-1 mb-1">Ouvre la conversation avec le texte : vous envoyez vous-même.</p>

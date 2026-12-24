@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserRound } from "lucide-react";
-import { SECTION_SETS, PRO_UI, type ProVariant, type Lang } from "./pro-data";
+import { sectionsPro, PRO_UI, type ProVariant, type Lang } from "./pro-data";
 
 /** Menu COMPLET pro (sections + sous-liens) — utilisé dans le drawer mobile. */
-export function ProNavFull({ variant, lang = "fr" }: { variant: ProVariant; lang?: Lang }) {
+export function ProNavFull({ variant, lang = "fr", ecole = false }: { variant: ProVariant; lang?: Lang; ecole?: boolean }) {
   const pathname = usePathname();
-  const sections = SECTION_SETS[variant];
+  const sections = sectionsPro(variant, ecole);
   const ui = PRO_UI[lang];
 
   const itemOn = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -59,10 +59,10 @@ export function ProNavFull({ variant, lang = "fr" }: { variant: ProVariant; lang
       {variant !== "admin" && (
         <div className="pt-3 mt-2 border-t border-white/10">
           <Link
-            href="/dashboard"
+            href={ecole ? "/formateur/compte" : "/dashboard"}
             className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-[15px] font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <UserRound size={20} className="flex-shrink-0" /> <span className="truncate">{ui.studentSpace}</span>
+            <UserRound size={20} className="flex-shrink-0" /> <span className="truncate">{ecole ? ui.monCompte : ui.studentSpace}</span>
           </Link>
         </div>
       )}

@@ -8,7 +8,7 @@ import { ActiviteDe, PointEnLigne } from "@/components/presence/activite";
 export function Avatar({ c, taille = "md" }: { c: Pick<CarteEleve, "nom" | "initiales" | "avatar" | "teinte">; taille?: "sm" | "md" | "lg" }) {
   const dim = taille === "lg" ? "w-24 h-24 text-3xl ring-4" : taille === "sm" ? "w-10 h-10 text-xs ring-2" : "w-16 h-16 text-xl ring-4";
   return (
-    <div title={taille === "sm" ? c.nom : undefined} className={`${dim} rounded-full ring-offset-2 ${STYLE_TEINTE[c.teinte].anneau} overflow-hidden flex-shrink-0 bg-gradient-to-br from-[#5B16F9] to-[#2A0880] text-white font-playfair font-bold flex items-center justify-center`}>
+    <div title={taille === "sm" ? c.nom : undefined} className={`${dim} rounded-full ring-offset-2 ${STYLE_TEINTE[c.teinte].anneau} overflow-hidden flex-shrink-0 bg-gradient-to-br from-violet-500 to-violet-800 text-white font-playfair font-bold flex items-center justify-center`}>
       {c.avatar
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={c.avatar} alt={`Photo de ${c.nom}`} className="w-full h-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
@@ -22,7 +22,7 @@ export function CarteEleveVue({ c, base }: { c: CarteEleve; base: string }) {
   return (
     <Link
       href={`${base}/classe/${c.id}`}
-      className={`group relative flex flex-col items-center text-center bg-white rounded-2xl border border-gray-100 border-t-4 ${s.carte} px-3 pt-5 pb-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B16F9]`}
+      className={`group relative flex flex-col items-center text-center bg-white rounded-2xl border border-gray-100 border-t-4 ${s.carte} px-3 pt-5 pb-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
     >
       {c.alertes > 0 ? (
         <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-red-50 text-red-700 text-[11px] font-semibold px-2 py-0.5" title="Blocages ou tâches de l'enseignante (travaux à corriger…)">
@@ -33,7 +33,7 @@ export function CarteEleveVue({ c, base }: { c: CarteEleve; base: string }) {
       <div className="mt-3 font-semibold text-gray-900 font-dm leading-tight line-clamp-2 min-h-[2.5rem]">{c.nom}</div>
       <div className="mt-1 flex flex-wrap justify-center gap-1 min-h-[1.25rem]">
         {c.niveaux.length
-          ? c.niveaux.map((n) => <span key={n} className="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-[#5B16F9]/10 text-[#5B16F9]">{n}</span>)
+          ? c.niveaux.map((n) => <span key={n} className="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/10 text-violet-500">{n}</span>)
           : <span className="text-[11px] text-gray-400">Hors niveaux</span>}
       </div>
       <ActiviteDe id={c.id} />

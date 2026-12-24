@@ -10,6 +10,8 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Scissors } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { lireEcole, limiteeASesEleves } from "@/lib/ecole";
+import { isAdmin, isFormateur } from "@/lib/roles";
 import { ChatWidget } from "@/components/messaging/chat-widget";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { SearchBar } from "@/components/search/search-bar";
@@ -98,6 +100,14 @@ export default async function DashboardLayout({
   const acctStatus = (user.app_metadata?.status as string) ?? "actif";
   if (acctStatus === "bloque" || acctStatus === "veille") {
     return <SuspendedScreen status={acctStatus as "bloque" | "veille"} />;
+  }
+
+  // 🎓 24/12 — une école partenaire n'a QU'UN espace : le sien. Son compte a parfois été élève avant (« malgré qu'il ait
+  // un compte élève, il ne doit pas le voir ») : l'espace élève ne s'ouvre donc jamais pour elle.
+  const ecole = lireEcole(user.app_metadata);
+  if (ecole) {
+    const { data: qui } = await supabase.from("users").select("role, roles").eq("id", user.id).maybeSingle();
+    if (isFormateur(qui) && limiteeASesEleves({ estAdmin: isAdmin(qui), ecole })) redirect("/formateur");
   }
 
   // Étudiante importée (0 DA) sans preuve Telegram, au-delà de 7 jours → compte

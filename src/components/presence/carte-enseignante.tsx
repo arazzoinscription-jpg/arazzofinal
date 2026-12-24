@@ -32,7 +32,7 @@ export function CarteEnseignante({ enseignante, compacte = false }: {
 
   const photo = (taille: string) => (
     <span className={`relative flex-shrink-0 ${taille}`}>
-      <span className="block w-full h-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#5B16F9] to-[#2A0880] text-white font-playfair font-bold flex items-center justify-center">
+      <span className="block w-full h-full rounded-2xl overflow-hidden bg-gradient-to-br from-violet-500 to-violet-800 text-white font-playfair font-bold flex items-center justify-center">
         {enseignante.avatar
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={enseignante.avatar} alt={`Photo de ${enseignante.nom}`} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -48,7 +48,7 @@ export function CarteEnseignante({ enseignante, compacte = false }: {
         <UserRound size={14} aria-hidden /> Profil
       </Link>
       <button type="button" onClick={() => ouvrirMessagerie({ id: enseignante.id, nom: enseignante.nom })}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5B16F9] text-white text-xs font-semibold px-3 py-2 hover:bg-[#4a10d0] ${compacte ? "" : "flex-1"}`}>
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold px-3 py-2 hover:bg-violet-600 ${compacte ? "" : "flex-1"}`}>
         <MessageCircle size={14} aria-hidden /> Contacter
       </button>
     </div>

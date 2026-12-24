@@ -39,8 +39,8 @@ export function StylesActivite() {
 function Theorie() {
   return (
     <svg viewBox="0 0 64 48" className="w-full h-full" aria-hidden>
-      <rect x="4" y="6" width="34" height="23" rx="3" fill="#2A0880" />
-      <rect x="7" y="9" width="28" height="17" rx="1.5" fill="#5B16F9" />
+      <rect x="4" y="6" width="34" height="23" rx="3" fill="rgb(var(--c-violet-800))" />
+      <rect x="7" y="9" width="28" height="17" rx="1.5" fill="rgb(var(--c-violet-500))" />
       <path d="M18 13 L25 17.5 L18 22 Z" fill="#fff" className="az-clignote" />
       <path d="M1 31 h40 l-3 4 h-34 z" fill="#3f10c2" />
       <rect x="40" y="22" width="21" height="22" rx="2" fill="#fff7ed" stroke="#fb923c" strokeWidth="1.2" />
@@ -57,7 +57,7 @@ function Patronage() {
     <svg viewBox="0 0 64 48" className="w-full h-full" aria-hidden>
       <rect x="2" y="5" width="60" height="38" rx="3" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1" />
       <path d="M2 15 h60 M2 25 h60 M2 35 h60 M14 5 v38 M26 5 v38 M38 5 v38 M50 5 v38" stroke="#fcd34d" strokeWidth=".5" />
-      <path id={trace} d="M16 38 L21 11 Q32 15 43 11 L48 38 Q32 41 16 38 Z" fill="none" stroke="#5B16F9" strokeWidth="1.8" strokeLinejoin="round" className="az-trace" />
+      <path id={trace} d="M16 38 L21 11 Q32 15 43 11 L48 38 Q32 41 16 38 Z" fill="none" stroke="rgb(var(--c-violet-500))" strokeWidth="1.8" strokeLinejoin="round" className="az-trace" />
       <g>
         <path d="M0 0 l9 -9 l2.4 2.4 l-9 9 l-3.3 0.9 z" fill="#f97316" />
         <animateMotion dur="3.2s" repeatCount="indefinite" rotate="0"><mpath href={`#${trace}`} /></animateMotion>
@@ -73,11 +73,11 @@ function Couture() {
       <rect x="3" y="39" width="58" height="6" rx="2" fill="#3f10c2" />
       <path d="M2 37 h46" stroke="#fb923c" strokeWidth="2.4" />
       <g className="az-points"><path d="M4 37 h70" stroke="#fff" strokeWidth="1" strokeDasharray="3 2" /></g>
-      <rect x="42" y="12" width="13" height="28" rx="3" fill="#5B16F9" />
-      <rect x="9" y="7" width="46" height="11" rx="5" fill="#5B16F9" />
-      <rect x="9" y="7" width="12" height="20" rx="3" fill="#4c12d6" />
+      <rect x="42" y="12" width="13" height="28" rx="3" fill="rgb(var(--c-violet-500))" />
+      <rect x="9" y="7" width="46" height="11" rx="5" fill="rgb(var(--c-violet-500))" />
+      <rect x="9" y="7" width="12" height="20" rx="3" fill="rgb(var(--c-violet-600))" />
       <circle cx="31" cy="12.5" r="2" fill="#fde68a" />
-      <g className="az-volant"><circle cx="57" cy="15" r="5.5" fill="#2A0880" /><path d="M57 10 v10 M52 15 h10" stroke="#a78bfa" strokeWidth="1.3" /></g>
+      <g className="az-volant"><circle cx="57" cy="15" r="5.5" fill="rgb(var(--c-violet-800))" /><path d="M57 10 v10 M52 15 h10" stroke="#a78bfa" strokeWidth="1.3" /></g>
       <g className="az-aiguille"><rect x="14" y="26" width="2" height="6" fill="#9ca3af" /><path d="M14.4 32 h1.2 l-0.6 3 z" fill="#6b7280" /></g>
       <path d="M15 27 q-6 -9 4 -14" fill="none" stroke="#fb923c" strokeWidth=".8" />
     </svg>
@@ -98,7 +98,7 @@ export function BarreModele({ pct, compacte = false }: { pct: number; compacte?:
       <span className={`az-sourire ${compacte ? "text-lg" : "text-3xl"}`} aria-hidden>😊</span>
       <span className="flex-1 min-w-0">
         <span className={`block w-full rounded-full bg-orange-100 overflow-hidden ${compacte ? "h-2" : "h-3"}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avancement du modèle">
-          <span className="relative block h-full rounded-full bg-gradient-to-r from-orange-400 to-[#5B16F9] overflow-hidden transition-[width] duration-700" style={{ width: `${Math.max(pct, 6)}%` }}>
+          <span className="relative block h-full rounded-full bg-gradient-to-r from-orange-400 to-violet-500 overflow-hidden transition-[width] duration-700" style={{ width: `${Math.max(pct, 6)}%` }}>
             <span className="absolute inset-0 az-rayures" aria-hidden />
           </span>
         </span>
@@ -154,7 +154,7 @@ export function BarreActiviteCours() {
             return (
               <button key={code} type="button" aria-pressed={actif} title={LIBELLE_ACTIVITE[code].titre}
                 onClick={() => choisir(actif ? { ...a, code: null, pct: null, le: Date.now() } : { ...a, code, pct: code === "modele" ? a.pct ?? 0 : null, le: Date.now() })}
-                className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 w-[64px] transition ${actif ? "border-[#5B16F9] bg-[#5B16F9]/10 ring-2 ring-[#5B16F9]/30" : "border-gray-200 hover:bg-gray-50"}`}>
+                className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 w-[64px] transition ${actif ? "border-violet-500 bg-violet-500/10 ring-2 ring-violet-500/30" : "border-gray-200 hover:bg-gray-50"}`}>
                 {code === "modele" ? <span className="az-sourire text-xl leading-6" aria-hidden>😊</span> : <IconeActivite code={code} taille="sm" />}
                 <span className="text-[10px] font-semibold leading-tight text-gray-800">{NOMS_COURTS[code].fr}</span>
                 <span dir="rtl" lang="ar" className="text-[10px] leading-tight text-gray-500">{NOMS_COURTS[code].ar}</span>
@@ -170,7 +170,7 @@ export function BarreActiviteCours() {
       {a.code === "modele" ? (
         <label className="mt-2 block text-xs text-gray-600">
           Mon modèle avance : <b>{a.pct ?? 0} %</b> <span dir="rtl" lang="ar" className="text-gray-400">· تقدّم نموذجي</span>
-          <input type="range" min={0} max={100} step={10} value={a.pct ?? 0} className="w-full accent-[#5B16F9] mt-1"
+          <input type="range" min={0} max={100} step={10} value={a.pct ?? 0} className="w-full accent-violet-500 mt-1"
             onChange={(e) => choisir({ ...a, pct: arrondirPct(e.target.value) ?? 0, le: Date.now() })} />
         </label>
       ) : null}
@@ -239,13 +239,17 @@ const LIBELLE_ENSEIGNANTE: Partial<Record<CodeActivite, string>> = {
  * Le choix d'une élève (ou de l'ENSEIGNANTE, `enseignante`) : ce qu'elle fait en ce moment (ou rien), et le mode
  * discrète. L'enseignante n'a pas « mon modèle est en cours » ; ses élèves voient son statut sur sa carte.
  */
-export function ChoixActivite({ sombre = false, enseignante = false }: { sombre?: boolean; enseignante?: boolean }) {
+export function ChoixActivite({ sombre = false, enseignante = false, sansCouture = false }: {
+  sombre?: boolean; enseignante?: boolean;
+  /** 🎓 24/12 — une école partenaire (français, cuisine…) : « je dessine un patron » et « je couds » sont à Arazzo. */
+  sansCouture?: boolean;
+}) {
   const [a, setA] = useState<MonActivite>(AUCUNE);
   const [pret, setPret] = useState(false);
   useEffect(() => { setA(lireMienne()); setPret(true); }, []);
   function choisir(n: MonActivite) { setA(n); changerMienne(n); }
   const carte = (actif: boolean) => `flex flex-col items-center justify-center gap-1 rounded-2xl border p-2.5 text-center transition min-h-[92px] ${actif
-    ? "border-[#5B16F9] bg-[#5B16F9]/10 ring-2 ring-[#5B16F9]/40"
+    ? "border-violet-500 bg-violet-500/10 ring-2 ring-violet-500/40"
     : sombre ? "border-white/15 bg-white/5 hover:bg-white/10" : "border-gray-200 bg-white hover:bg-gray-50"}`;
   if (!pret) return null;
   return (
@@ -256,7 +260,7 @@ export function ChoixActivite({ sombre = false, enseignante = false }: { sombre?
         {enseignante ? "Visible par vos élèves (sur votre carte, dans leur classe et leurs cours) tant que vous êtes en ligne." : "Visible par vos camarades tant que vous êtes en ligne."} S&apos;efface tout seul après 6 heures.
       </p>
       <div className={`grid grid-cols-2 gap-2 ${enseignante ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
-        {ACTIVITES.filter((code) => !enseignante || code !== "modele").map((code) => {
+        {ACTIVITES.filter((code) => (!enseignante || code !== "modele") && (!sansCouture || (code !== "patronage" && code !== "couture"))).map((code) => {
           const actif = a.code === code;
           return (
             <button key={code} type="button" aria-pressed={actif} className={carte(actif)}
@@ -270,7 +274,7 @@ export function ChoixActivite({ sombre = false, enseignante = false }: { sombre?
       {a.code === "modele" ? (
         <label className={`mt-3 block text-xs ${sombre ? "text-white/80" : "text-gray-600"}`}>
           Mon modèle avance : <b>{a.pct ?? 0} %</b>
-          <input type="range" min={0} max={100} step={10} value={a.pct ?? 0} className="w-full accent-[#5B16F9] mt-1"
+          <input type="range" min={0} max={100} step={10} value={a.pct ?? 0} className="w-full accent-violet-500 mt-1"
             onChange={(e) => choisir({ ...a, pct: arrondirPct(e.target.value) ?? 0, le: Date.now() })} />
           <span className="mt-1 flex"><BarreModele pct={a.pct ?? 0} /></span>
         </label>

@@ -19,6 +19,10 @@ import { PageTransition } from "@/app/dashboard/page-transition";
 import { PRO_UI } from "@/components/pro/pro-data";
 import { AnimatedBackground } from "@/components/ui/animated-bg";
 import { isFormateur, isAdmin } from "@/lib/roles";
+import { cheminPageEcole, lireEcole, limiteeASesEleves } from "@/lib/ecole";
+import { ThemeEcole } from "@/components/ecole/theme-ecole";
+import { MarqueEcole } from "@/components/ecole/marque-ecole";
+import { LogoEcole } from "@/components/ecole/logo-ecole";
 import { SpaceSwitcher } from "@/components/pro/space-switcher";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { PushOptIn } from "@/components/pwa/push-opt-in";
@@ -55,12 +59,19 @@ export default async function FormateurLayout({
   const lang = normLang((await cookies()).get("lang")?.value);
   const ui = PRO_UI[lang];
 
+  // 🎓 24/12 — une école partenaire est chez elle : son logo, ses couleurs, ses polices, et aucun espace élève.
+  const fiche = lireEcole(user.app_metadata);
+  const ecole = limiteeASesEleves({ estAdmin: isAdmin(profile), ecole: fiche }) ? fiche : null;
+  const menuEcole = ecole ? { nom: ecole.nom, logo_url: ecole.logo_url, page: cheminPageEcole(ecole.slug) } : null;
+
   return (
     <div dir={isRtl(lang) ? "rtl" : "ltr"} className="relative min-h-screen bg-cream-DEFAULT dark:bg-[#0d0a1c] flex">
+      {ecole && <ThemeEcole ecole={ecole} />}
       <AnimatedBackground />
       {/* ── Menu vertical (desktop) ── */}
-      <aside className="app-sidebar hidden lg:flex w-64 flex-col fixed inset-y-0 start-0 z-30 bg-gradient-to-b from-violet-800 to-violet-900 shadow-xl">
+      <aside className={`app-sidebar hidden lg:flex w-64 flex-col fixed inset-y-0 start-0 z-30 bg-gradient-to-b shadow-xl ${ecole ? "from-orange-800 to-orange-900" : "from-violet-800 to-violet-900"}`}>
         <div className="px-5 py-5 border-b border-white/10">
+          {menuEcole ? <MarqueEcole ecole={menuEcole} sous={ui.formateurSpace} /> : (
           <Link href="/" className="nav-center flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl bg-orange-DEFAULT/90 flex items-center justify-center text-white text-lg flex-shrink-0">✂️</span>
             <div className="nav-label">
@@ -68,6 +79,7 @@ export default async function FormateurLayout({
               <div className="font-playfair italic text-orange-300 text-xs">{ui.formateurSpace}</div>
             </div>
           </Link>
+          )}
         </div>
 
         <div className="px-4 py-4 border-b border-white/10">
@@ -86,7 +98,7 @@ export default async function FormateurLayout({
           </div>
         </div>
 
-        <ProSidebar variant="formateur" lang={lang} />
+        <ProSidebar variant="formateur" lang={lang} ecole={Boolean(ecole)} />
 
         <div className="p-3 border-t border-white/10">
           <form action="/api/auth/signout" method="POST">
@@ -114,17 +126,25 @@ export default async function FormateurLayout({
               roleLabel={profile?.role === "admin" ? ui.roleAdmin : ui.roleFormateur}
               lang={lang}
               brand={ui.formateurSpace}
+              ecole={menuEcole}
             />
+            {menuEcole ? (
+              <Link href={menuEcole.page} className="lg:hidden flex items-center gap-2 min-w-0">
+                <LogoEcole ecole={menuEcole} className="h-9 w-9 rounded-lg p-0.5 text-base" />
+                <span className="font-ecole text-lg text-violet-950 truncate">{menuEcole.nom}</span>
+              </Link>
+            ) : (
             <Link href="/" aria-label="Accueil Arazzo" className="lg:hidden flex items-center shrink-0">
               <img src="/images/arazzo-icon.png" alt="Arazzo Formation" className="h-9 w-9 rounded-lg shadow-sm" />
             </Link>
+            )}
             <div className="flex-1" />
-            <SpaceSwitcher role={profile?.role ?? null} roles={profile?.roles ?? []} current="formateur" lang={lang} />
+            {!ecole && <SpaceSwitcher role={profile?.role ?? null} roles={profile?.roles ?? []} current="formateur" lang={lang} />}
             <NotificationBell userId={user.id} />
             <LangSwitcher current={lang} />
-            <ThemeToggle />
+            {!ecole && <ThemeToggle />}
           </div>
-          <ProSubnav variant="formateur" lang={lang} />
+          <ProSubnav variant="formateur" lang={lang} ecole={Boolean(ecole)} />
         </div>
         <div className="p-4 sm:p-6 lg:p-8"><PushOptIn /><PageTransition>{children}</PageTransition></div>
       </main>

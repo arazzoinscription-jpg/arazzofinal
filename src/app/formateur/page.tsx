@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Package, Plus, BookOpen, Users, Wallet, Scissors, Film, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +8,10 @@ import { Reveal } from "@/components/ui/reveal";
 import { ATELIER_CARD } from "@/app/dashboard/dash-header";
 import { FormateurHeroCTA } from "./hero-cta";
 import { CommunityGlobe } from "@/app/dashboard/community-globe";
+import { LogoEcole } from "@/components/ecole/logo-ecole";
+import { cheminPageEcole, lireEcole, limiteeASesEleves } from "@/lib/ecole";
+import { cheminFilEcole } from "@/lib/fil-ecole";
+import { isAdmin } from "@/lib/roles";
 export const metadata = { title: "Dashboard Formateur — Arazzo Formation" };
 export const dynamic = "force-dynamic";
 
@@ -35,9 +39,11 @@ export default async function FormateurDashboard() {
     await aggregateEnrollments(admin, courseIds);
 
   const { data: profile } = user
-    ? await admin.from("users").select("nom").eq("id", user.id).maybeSingle()
+    ? await admin.from("users").select("nom, role, roles").eq("id", user.id).maybeSingle()
     : { data: null };
   const prenom = profile?.nom?.split(" ")[0] ?? "";
+  const fiche = lireEcole(user?.app_metadata);
+  const ecole = limiteeASesEleves({ estAdmin: isAdmin(profile), ecole: fiche }) ? fiche : null;
 
   // Packs créés par le formateur (table course_packs, lue via le client admin)
   const { data: packs } = await admin
@@ -76,7 +82,7 @@ export default async function FormateurDashboard() {
       </div>
 
       {/* CTA — créez vos cours vidéo, protégez votre contenu */}
-      <FormateurHeroCTA />
+      <FormateurHeroCTA ecole={ecole} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
@@ -106,12 +112,27 @@ export default async function FormateurDashboard() {
 
       {/* Panneau communauté — même décor que l'espace élève (globe 3D) */}
       <div className="mb-10">
+        {ecole ? (
+          // 🎓 24/12 — une école a SON fil et SA page : pas le panneau de La Cour d'Arazzo.
+          <section className="rounded-3xl bg-gradient-to-br from-orange-800 to-orange-900 text-white p-7 sm:p-10 flex flex-wrap items-center gap-6">
+            <LogoEcole ecole={ecole} className="w-20 h-20 rounded-2xl p-2 text-3xl" />
+            <div className="flex-1 min-w-[14rem]">
+              <h2 className="font-ecole text-3xl leading-tight">{ecole.nom}</h2>
+              <p className="mt-1 text-white/75">Votre page et votre fil : ce que vos élèves voient.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href={cheminPageEcole(ecole.slug)} className="rounded-xl bg-white text-orange-700 px-5 py-2.5 text-sm font-semibold hover:bg-orange-50 transition-colors">Voir ma page</Link>
+              <Link href={cheminFilEcole(ecole.slug)} className="rounded-xl border border-white/50 px-5 py-2.5 text-sm font-semibold hover:bg-white/10 transition-colors">Voir mon fil</Link>
+            </div>
+          </section>
+        ) : (
         <CommunityGlobe
           prenom={prenom}
           href="/formateur/communaute"
           cta="Publier sur la communauté"
           eyebrow="N° 03"
         />
+        )}
       </div>
 
       {/* Courses table */}
@@ -159,7 +180,7 @@ export default async function FormateurDashboard() {
                         <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-500 flex items-center justify-center overflow-hidden flex-shrink-0">
                           {course.thumbnail ? (
                             <img src={course.thumbnail} alt="" className="w-full h-full object-cover" />
-                          ) : <Scissors size={18} />}
+                          ) : ecole ? <BookOpen size={18} /> : <Scissors size={18} />}
                         </div>
                         <div className="min-w-0">
                           <span className="font-medium text-gray-900 line-clamp-1">

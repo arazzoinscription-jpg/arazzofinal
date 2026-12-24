@@ -46,7 +46,7 @@ export function GrilleClasse({ cartes, initiaux, base, niveauPartage }: {
     window.history.replaceState({ ...(window.history.state ?? {}) }, "", cible);
   }, [q, niveau, t]);
 
-  const puce = (actif: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${actif ? "bg-[#5B16F9] border-[#5B16F9] text-white shadow-sm" : "bg-white hover:bg-gray-50"}`;
+  const puce = (actif: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${actif ? "bg-violet-500 border-violet-500 text-white shadow-sm" : "bg-white hover:bg-gray-50"}`;
 
   return (
     <div>
@@ -58,7 +58,7 @@ export function GrilleClasse({ cartes, initiaux, base, niveauPartage }: {
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden />
             <input
               value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une élève…"
-              className="w-full rounded-xl border border-gray-200 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B16F9]/40"
+              className="w-full rounded-xl border border-gray-200 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/40"
             />
             {q ? (
               <button type="button" onClick={() => setQ("")} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700" aria-label="Effacer la recherche"><X size={16} /></button>
@@ -88,7 +88,7 @@ export function GrilleClasse({ cartes, initiaux, base, niveauPartage }: {
       <div className="flex items-baseline justify-between mb-3">
         <p className="text-sm text-gray-500 font-dm">{liste.length} élève{liste.length > 1 ? "s" : ""}{liste.length !== cartes.length ? ` sur ${cartes.length}` : ""}</p>
         {(q || niveau || t) ? (
-          <button type="button" className="text-xs text-[#5B16F9] hover:underline" onClick={() => { setQ(""); setNiveau(null); setT(null); }}>Effacer les filtres</button>
+          <button type="button" className="text-xs text-violet-500 hover:underline" onClick={() => { setQ(""); setNiveau(null); setT(null); }}>Effacer les filtres</button>
         ) : null}
       </div>
 

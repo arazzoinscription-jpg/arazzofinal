@@ -13,6 +13,8 @@ import { LIBELLE_TEINTE, TEINTES, avatarSur, compterTeintes, initiales, lireFilt
 import { STYLE_TEINTE } from "../teintes";
 import { ClasseInteractive } from "../classe-interactive";
 import { ChoixActivite } from "@/components/presence/activite";
+import { lireEcole, limiteeASesEleves } from "@/lib/ecole";
+import { utilisatriceCourante } from "@/lib/supabase/utilisatrice";
 import { AjouterStory } from "@/components/stories/ajouter-story";
 import { bandeauDe } from "@/app/formateur/groupes/carte-groupe";
 
@@ -24,10 +26,10 @@ function Cadre({ children }: { children: React.ReactNode }) {
   return <div className="px-4 lg:px-8 py-6 max-w-[1500px]">{children}</div>;
 }
 
-function Tableau({ titre, sousTitre, children, enseignante }: { titre: string; sousTitre: React.ReactNode; children?: React.ReactNode; enseignante?: { id: string; nom: string; avatar: string | null } | null }) {
+function Tableau({ titre, sousTitre, children, enseignante, ecole = null }: { ecole?: string | null; titre: string; sousTitre: React.ReactNode; children?: React.ReactNode; enseignante?: { id: string; nom: string; avatar: string | null } | null }) {
   // Le « tableau noir » de la classe : titre, période, répartition.
   return (
-    <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0880] via-[#3f10c2] to-[#5B16F9] text-white px-5 sm:px-8 py-6 mb-5 shadow-lg">
+    <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-800 via-violet-600 to-violet-500 text-white px-5 sm:px-8 py-6 mb-5 shadow-lg">
       <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10" aria-hidden />
       <div className="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-orange-400/20" aria-hidden />
       {enseignante ? (
@@ -45,7 +47,7 @@ function Tableau({ titre, sousTitre, children, enseignante }: { titre: string; s
         <div className="relative float-right clear-right ms-4 -mt-1 mb-2"><AjouterStory sombre equipe /></div>
       ) : null}
       <div className="relative">
-        <p className="text-xs uppercase tracking-[0.2em] text-white/70 font-dm">Arazzo · Classe virtuelle</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-white/70 font-dm">{ecole ?? "Arazzo"} · Classe virtuelle</p>
         <h1 className="font-playfair text-3xl sm:text-4xl font-bold mt-1">{titre}</h1>
         <div className="text-sm text-white/80 font-dm mt-1">{sousTitre}</div>
         {children}
@@ -69,6 +71,9 @@ async function etatCommande(admin: ReturnType<typeof createAdminClient>, espace:
 /** « Ma classe » — administration (toutes les élèves) ou formatrice (élèves de ses cours). */
 export async function EcranClasse({ espace, searchParams }: { espace: Espace; searchParams: Params }) {
   const b = espace.base;
+  // 🎓 24/12 — la classe d'une école partenaire est à son nom (et sans les choix « couture » d'Arazzo).
+  const fiche = lireEcole((await utilisatriceCourante())?.app_metadata);
+  const ecole = limiteeASesEleves({ estAdmin: espace.estAdmin, ecole: fiche }) ? fiche : null;
 
   const admin = createAdminClient();
   const etat = await lireReglages(admin);
@@ -119,6 +124,7 @@ export async function EcranClasse({ espace, searchParams }: { espace: Espace; se
       <Tableau
         titre={groupe ? groupe.nom : "Ma classe"}
         enseignante={enseignante}
+        ecole={ecole?.nom ?? null}
         sousTitre={<>
           {groupe
             ? <>Classe du groupe · {classe.cartes.length} élève{classe.cartes.length > 1 ? "s" : ""} suivie{classe.cartes.length > 1 ? "s" : ""}</>
@@ -141,7 +147,7 @@ export async function EcranClasse({ espace, searchParams }: { espace: Espace; se
       </Tableau>
 
       {/* Son statut (visible par ses élèves sur sa carte, dans leur classe et leurs cours). */}
-      <div className="mb-4"><ChoixActivite enseignante /></div>
+      <div className="mb-4"><ChoixActivite enseignante sansCouture={Boolean(ecole)} /></div>
 
       <ClasseInteractive
         base={b}
@@ -159,14 +165,14 @@ export async function EcranClasse({ espace, searchParams }: { espace: Espace; se
                 <span className="text-xs text-gray-500 font-semibold">Classes par groupe</span>
                 <span className="flex gap-3 text-xs font-semibold">
                   {groupe ? <Link href={`/formateur/groupes/${groupe.id}`} className="text-orange-600 hover:underline">Gérer ce groupe →</Link> : null}
-                  <Link href="/formateur/groupes" className="text-[#5B16F9] hover:underline">Tous les groupes →</Link>
+                  <Link href="/formateur/groupes" className="text-violet-500 hover:underline">Tous les groupes →</Link>
                 </span>
               </div>
               <ul className="flex gap-2 overflow-x-auto pb-1 snap-x sm:flex-wrap sm:overflow-visible">
                 <li className="snap-start shrink-0">
                   <Link href={`${b}/classe`} aria-current={!groupe ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 min-w-[150px] transition ${!groupe ? "bg-[#5B16F9] border-[#5B16F9] text-white shadow-sm" : "bg-white border-gray-200 text-gray-800 hover:border-[#5B16F9]/40 hover:shadow-sm"}`}>
-                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-base ${!groupe ? "bg-white/20" : "bg-[#5B16F9]/10"}`} aria-hidden>🏫</span>
+                    className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 min-w-[150px] transition ${!groupe ? "bg-violet-500 border-violet-500 text-white shadow-sm" : "bg-white border-gray-200 text-gray-800 hover:border-violet-500/40 hover:shadow-sm"}`}>
+                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-base ${!groupe ? "bg-white/20" : "bg-violet-500/10"}`} aria-hidden>🏫</span>
                     <span className="leading-tight"><span className="block text-xs font-semibold">Toute la classe</span><span className={`block text-[11px] ${!groupe ? "text-white/80" : "text-gray-500"}`}>tous les groupes</span></span>
                   </Link>
                 </li>
@@ -175,7 +181,7 @@ export async function EcranClasse({ espace, searchParams }: { espace: Espace; se
                   return (
                     <li key={g.id} className="snap-start shrink-0">
                       <Link href={`${b}/classe?groupe=${g.id}`} aria-current={actif ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 min-w-[150px] max-w-[230px] transition ${actif ? "bg-[#5B16F9] border-[#5B16F9] text-white shadow-sm" : "bg-white border-gray-200 text-gray-800 hover:border-[#5B16F9]/40 hover:shadow-sm"}`}>
+                        className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 min-w-[150px] max-w-[230px] transition ${actif ? "bg-violet-500 border-violet-500 text-white shadow-sm" : "bg-white border-gray-200 text-gray-800 hover:border-violet-500/40 hover:shadow-sm"}`}>
                         <span className={`w-8 h-8 rounded-xl flex items-center justify-center font-playfair font-bold ${actif ? "bg-white/20" : "bg-gradient-to-br " + bandeauDe(g.id) + " text-white"}`} aria-hidden>{(g.nom.trim()[0] ?? "G").toUpperCase()}</span>
                         <span className="leading-tight min-w-0"><span className="block text-xs font-semibold truncate" title={g.nom}>{g.nom}</span><span className={`block text-[11px] ${actif ? "text-white/80" : "text-gray-500"}`}>{g.membres.length} membre{g.membres.length > 1 ? "s" : ""}</span></span>
                       </Link>

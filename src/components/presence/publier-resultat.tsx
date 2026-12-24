@@ -94,7 +94,7 @@ export function PublierResultat({ onPublie, sombre = false }: { onPublie?: () =>
   return (
     <>
       <button type="button" onClick={() => setOuvert(true)}
-        className={`mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${sombre ? "bg-white text-[#2A0880]" : "bg-gradient-to-r from-[#FE7223] to-[#5B16F9] text-white"}`}>
+        className={`mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${sombre ? "bg-white text-violet-800" : "bg-gradient-to-r from-orange-500 to-violet-500 text-white"}`}>
         <PartyPopper size={16} aria-hidden /> Mon modèle est terminé : voir mon résultat
       </button>
 
@@ -110,7 +110,7 @@ export function PublierResultat({ onPublie, sombre = false }: { onPublie?: () =>
                 <p className="text-4xl" aria-hidden>🎉</p>
                 <p className="font-semibold">{enAttente ? "Bravo ! Votre résultat est envoyé." : "Bravo ! Votre résultat est publié."}</p>
                 <p className="text-xs text-gray-500">{enAttente ? "Il sera visible dès que l'équipe l'aura validé ; vous recevrez une notification." : "Pendant 24 h, une alerte « Bravo ! » le présente sur le feed ; il reste ensuite sur votre profil."}</p>
-                <Link href="/communaute" className="inline-block rounded-xl bg-[#5B16F9] text-white px-4 py-2 text-sm font-semibold">Voir le feed</Link>
+                <Link href="/communaute" className="inline-block rounded-xl bg-violet-500 text-white px-4 py-2 text-sm font-semibold">Voir le feed</Link>
               </div>
             ) : (
               <>
@@ -125,22 +125,22 @@ export function PublierResultat({ onPublie, sombre = false }: { onPublie?: () =>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     <label className="rounded-2xl border border-gray-200 p-4 flex flex-col items-center gap-1.5 hover:bg-gray-50 cursor-pointer">
-                      <Camera size={24} className="text-[#5B16F9]" aria-hidden /><span className="text-sm font-semibold">Photo</span>
+                      <Camera size={24} className="text-violet-500" aria-hidden /><span className="text-sm font-semibold">Photo</span>
                       <input type="file" accept="image/*" className="sr-only" onChange={(e) => choisir(e.target.files?.[0] ?? null)} />
                     </label>
                     <label className="rounded-2xl border border-gray-200 p-4 flex flex-col items-center gap-1.5 hover:bg-gray-50 cursor-pointer">
-                      <Video size={24} className="text-[#FE7223]" aria-hidden /><span className="text-sm font-semibold">Vidéo</span>
+                      <Video size={24} className="text-orange-500" aria-hidden /><span className="text-sm font-semibold">Vidéo</span>
                       <input type="file" accept="video/*" className="sr-only" onChange={(e) => choisir(e.target.files?.[0] ?? null)} />
                     </label>
                   </div>
                 )}
                 <input value={legende} onChange={(e) => setLegende(e.target.value)} maxLength={300} placeholder="Ex. : Ma robe portefeuille terminée !"
-                  className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B16F9]/30" />
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
                 {erreur ? <p className="rounded-xl bg-red-50 border border-red-100 px-3 py-2 text-sm text-red-700">{erreur}</p> : null}
                 <div className="flex gap-2">
                   {fichier ? <button type="button" onClick={() => choisir(null)} disabled={envoi !== null} className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold disabled:opacity-50">Changer</button> : null}
                   <button type="button" onClick={publier} disabled={!fichier || envoi !== null}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FE7223] to-[#5B16F9] text-white px-4 py-2 text-sm font-semibold disabled:opacity-40">
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-violet-500 text-white px-4 py-2 text-sm font-semibold disabled:opacity-40">
                     {envoi !== null ? <><Loader2 size={16} className="animate-spin" aria-hidden /> Envoi {envoi ? `${envoi} %` : "…"}</> : "Publier mon résultat"}
                   </button>
                 </div>

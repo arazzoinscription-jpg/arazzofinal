@@ -57,7 +57,7 @@ export default async function FormateurGroupPage({ params, searchParams }: { par
           {group.cover_image_url ? <img src={group.cover_image_url} alt="" className="absolute inset-0 w-full h-full object-cover" /> : null}
         </div>
         <div className="px-5 pb-5 -mt-8 flex flex-col sm:flex-row sm:items-end gap-4">
-          <span className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center font-playfair text-3xl font-bold text-[#5B16F9] relative" aria-hidden>
+          <span className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center font-playfair text-3xl font-bold text-violet-500 relative" aria-hidden>
             {(group.name?.trim()[0] ?? "G").toUpperCase()}
           </span>
           <div className="flex-1 min-w-0">
@@ -71,7 +71,7 @@ export default async function FormateurGroupPage({ params, searchParams }: { par
               </span>
             </div>
           </div>
-          <Link href={`/formateur/classe?groupe=${group.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5B16F9] text-white text-sm px-4 py-2 font-semibold hover:bg-[#4a10d0]">
+          <Link href={`/formateur/classe?groupe=${group.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-violet-500 text-white text-sm px-4 py-2 font-semibold hover:bg-violet-600">
             <School size={16} aria-hidden /> Voir la classe du groupe
           </Link>
         </div>

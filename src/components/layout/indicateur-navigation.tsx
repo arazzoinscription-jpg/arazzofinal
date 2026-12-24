@@ -42,10 +42,10 @@ export function IndicateurNavigation() {
   return (
     <>
       <div aria-hidden className="fixed top-0 inset-x-0 z-[200] h-[3px] pointer-events-none">
-        <div className="h-full bg-gradient-to-r from-[#FE7223] via-[#e1306c] to-[#5B16F9] animate-[navigation-barre_8s_cubic-bezier(.1,.7,.2,1)_forwards] motion-reduce:animate-none motion-reduce:w-2/3" />
+        <div className="h-full bg-gradient-to-r from-orange-500 via-[#e1306c] to-violet-500 animate-[navigation-barre_8s_cubic-bezier(.1,.7,.2,1)_forwards] motion-reduce:animate-none motion-reduce:w-2/3" />
       </div>
       {long ? (
-        <div role="status" className="fixed z-[200] top-[max(10px,env(safe-area-inset-top))] start-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-white/95 dark:bg-[#1c1535]/95 text-[#2A0880] dark:text-white text-sm font-semibold px-4 py-2 shadow-lg pointer-events-none">
+        <div role="status" className="fixed z-[200] top-[max(10px,env(safe-area-inset-top))] start-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-white/95 dark:bg-[#1c1535]/95 text-violet-800 dark:text-white text-sm font-semibold px-4 py-2 shadow-lg pointer-events-none">
           <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden /> Chargement…
         </div>
       ) : null}

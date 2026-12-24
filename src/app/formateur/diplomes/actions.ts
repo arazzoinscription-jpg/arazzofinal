@@ -8,7 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadDiploma, isDiplomasConfigured } from "@/lib/bunny/diplomas-storage";
 import { sendEmail } from "@/lib/email";
 import { isFormateur } from "@/lib/roles";
-import { porteeFormatrice } from "@/lib/ecole-serveur";
+import { ecoleDuCours, porteeFormatrice } from "@/lib/ecole-serveur";
+import { marqueDiplome } from "@/lib/marque-diplome";
 
 /** 🎓 Une école ne touche qu'aux diplômes de SES cours (l'équipe Arazzo : tous, comme avant). */
 async function diplomeHorsEcole(admin: ReturnType<typeof createAdminClient>, diplomaId: string): Promise<boolean> {
@@ -50,38 +51,42 @@ export async function generateDiploma(diplomaId: string) {
   const nom = dip.full_name || (dip.user as { nom?: string } | null)?.nom || "Élève";
   const courseTitre = (dip.course as { titre_fr?: string } | null)?.titre_fr ?? "Formation";
   const email = (dip.user as { email?: string } | null)?.email ?? null;
-  const numero = dip.numero || `ARZ-${dip.id.slice(0, 8).toUpperCase()}`;
+  // 🎓 24/12 — le diplôme d'un cours d'école est au nom et aux couleurs de CETTE école (avant : « ARAZZO, diplôme de
+  // couture », même pour une école de français). Pour les cours d'Arazzo, rien ne change.
+  const ecole = await ecoleDuCours(dip.course_id);
+  const marque = marqueDiplome(ecole);
+  const numero = dip.numero || `${marque.prefixe}-${dip.id.slice(0, 8).toUpperCase()}`;
   const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
   // ── PDF (paysage A4) ──
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = 297, H = 210;
   doc.setFillColor(245, 240, 235); doc.rect(0, 0, W, H, "F");
-  doc.setDrawColor(75, 59, 199); doc.setLineWidth(4); doc.rect(10, 10, W - 20, H - 20, "D");
+  doc.setDrawColor(...marque.principale); doc.setLineWidth(4); doc.rect(10, 10, W - 20, H - 20, "D");
   doc.setLineWidth(1); doc.rect(14, 14, W - 28, H - 28, "D");
-  doc.setFillColor(75, 59, 199); doc.rect(0, 0, W, 40, "F");
+  doc.setFillColor(...marque.principale); doc.rect(0, 0, W, 40, "F");
   doc.setTextColor(255, 255, 255); doc.setFontSize(28); doc.setFont("times", "bold");
-  doc.text("✂ ARAZZO", W / 2, 20, { align: "center" });
+  doc.text(marque.nom, W / 2, 20, { align: "center" });
   doc.setFontSize(14); doc.setFont("times", "italic"); doc.text("Formation", W / 2, 32, { align: "center" });
-  doc.setTextColor(75, 59, 199); doc.setFontSize(24); doc.setFont("times", "normal");
-  doc.text("DIPLÔME DE COUTURE", W / 2, 65, { align: "center" });
-  doc.setDrawColor(224, 120, 64); doc.setLineWidth(1.5); doc.line(60, 70, W - 60, 70);
+  doc.setTextColor(...marque.principale); doc.setFontSize(24); doc.setFont("times", "normal");
+  doc.text(marque.titre, W / 2, 65, { align: "center" });
+  doc.setDrawColor(...marque.seconde); doc.setLineWidth(1.5); doc.line(60, 70, W - 60, 70);
   doc.setTextColor(50, 50, 50); doc.setFontSize(14); doc.setFont("times", "normal");
   doc.text("Ce diplôme est décerné à", W / 2, 90, { align: "center" });
-  doc.setFontSize(26); doc.setFont("times", "bold"); doc.setTextColor(75, 59, 199);
+  doc.setFontSize(26); doc.setFont("times", "bold"); doc.setTextColor(...marque.principale);
   doc.text(nom, W / 2, 108, { align: "center" });
   doc.setFontSize(13); doc.setFont("times", "normal"); doc.setTextColor(50, 50, 50);
   doc.text("pour avoir accompli avec succès la formation :", W / 2, 122, { align: "center" });
-  doc.setFontSize(18); doc.setFont("times", "bold"); doc.setTextColor(224, 120, 64);
+  doc.setFontSize(18); doc.setFont("times", "bold"); doc.setTextColor(...marque.seconde);
   doc.text(courseTitre, W / 2, 138, { align: "center" });
   doc.setFontSize(11); doc.setFont("times", "normal"); doc.setTextColor(100, 100, 100);
   doc.text(`Délivré le ${date}`, W / 2, 158, { align: "center" });
-  doc.setFontSize(9); doc.setFont("times", "bold"); doc.setTextColor(75, 59, 199);
+  doc.setFontSize(9); doc.setFont("times", "bold"); doc.setTextColor(...marque.principale);
   doc.text(`N° ${numero}`, 24, 180);
   doc.setFontSize(7); doc.setFont("times", "normal"); doc.setTextColor(120, 120, 120);
   doc.text("Diplôme officiel — cachet humide apposé à l'expédition", 24, 186);
-  doc.text("arazzo.formation", 24, 191);
-  doc.setFillColor(224, 120, 64); doc.rect(0, H - 10, W, 10, "F");
+  doc.text(marque.pied, 24, 191);
+  doc.setFillColor(...marque.seconde); doc.rect(0, H - 10, W, 10, "F");
 
   const pdf = doc.output("arraybuffer") as ArrayBuffer;
 
@@ -105,17 +110,17 @@ export async function generateDiploma(diplomaId: string) {
     const html = `
       <div style="font-family:'DM Sans',Arial,sans-serif;background:#F5F0EB;padding:32px 16px;">
         <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;">
-          <div style="background:linear-gradient(135deg,#4B3BC7,#2B2180);padding:30px;text-align:center;">
-            <div style="font-size:26px;color:#fff;font-family:Georgia,serif;font-weight:bold;">✂ ARAZZO</div>
+          <div style="background:${marque.fondMail};padding:30px;text-align:center;">
+            <div style="font-size:26px;color:#fff;font-family:Georgia,serif;font-weight:bold;">${marque.nomMail}</div>
           </div>
           <div style="padding:34px;color:#444;line-height:1.7;font-size:15px;">
-            <h2 style="color:#4B3BC7;font-family:Georgia,serif;">Félicitations ${nom.split(" ")[0]} 🎓</h2>
+            <h2 style="color:${marque.couleurMail};font-family:Georgia,serif;">Félicitations ${nom.split(" ")[0]} 🎓</h2>
             <p>Votre <strong>diplôme officiel</strong> de « ${courseTitre} » a été généré (N° ${numero}). Il sera <strong>expédié physiquement</strong> (avec cachet humide) sous environ une semaine.</p>
           </div>
           <div style="background:#F5F0EB;padding:16px;text-align:center;color:#999;font-size:12px;">${SITE.replace(/^https?:\/\//, "")}</div>
         </div>
       </div>`;
-    await sendEmail({ userId: dip.user_id, to: email, category: "welcome", force: true, subject: "🎓 Votre diplôme Arazzo est prêt", html });
+    await sendEmail({ userId: dip.user_id, to: email, category: "welcome", force: true, subject: `🎓 Votre diplôme ${ecole ? `« ${ecole.nom} »` : "Arazzo"} est prêt`, html });
   }
 
   revalidatePath("/formateur/diplomes");

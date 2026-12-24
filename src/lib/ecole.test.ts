@@ -25,11 +25,11 @@ test("l'école d'un compte : seulement si app_metadata.ecole est complet et sûr
   assert.equal(lireEcole({ ecole: { slug: "Nour Oran", nom: "Nour" } }), null, "mauvais nom de page");
   assert.equal(lireEcole({ ecole: { slug: "admin", nom: "Admin" } }), null, "nom réservé");
   assert.deepEqual(lireEcole({ ecole: { slug: "nour", nom: "  École Nour ", logo_url: "https://cdn.exemple.test/logo.png", couleur: "#7A3E9D", site: "https://nour.exemple.test/" } }), {
-    slug: "nour", nom: "École Nour", logo_url: "https://cdn.exemple.test/logo.png", couleur: "#7A3E9D", site: "https://nour.exemple.test/",
+    slug: "nour", nom: "École Nour", logo_url: "https://cdn.exemple.test/logo.png", couleur: "#7A3E9D", couleur2: null, fond: null, encre: null, polices: null, site: "https://nour.exemple.test/",
   });
   // Un logo en http, un script ou une couleur bizarre ne passent pas.
   const e = lireEcole({ ecole: { slug: "nour", nom: "Nour", logo_url: "javascript:alert(1)", couleur: "red", site: "http://nour.test" } });
-  assert.deepEqual(e, { slug: "nour", nom: "Nour", logo_url: null, couleur: null, site: null });
+  assert.deepEqual(e, { slug: "nour", nom: "Nour", logo_url: null, couleur: null, couleur2: null, fond: null, encre: null, polices: null, site: null });
 });
 
 test("qui voit quoi : l'équipe Arazzo voit tout, une école ne voit que ses élèves", () => {

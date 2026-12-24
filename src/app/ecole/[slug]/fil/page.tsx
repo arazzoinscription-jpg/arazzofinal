@@ -1,13 +1,11 @@
 // 🎬 23/12 — « Le fil de chaque école » : formation-arazzo.store/ecole/<nom>/fil.
 // Les Reels et les Stories qu'une école partenaire publie depuis l'OS (« Mon feed »), et les travaux pratiques de
 // ses élèves : jamais dans La Cour d'Arazzo. Ouvert à tous, comme La Cour ; aimer et commenter demandent un compte.
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { normLang } from "@/app/dashboard/dash-i18n";
 import { FeedClient } from "@/app/communaute/feed-client";
 import { BarreStories } from "@/components/stories/barre-stories";
-import { MobileQuickNav } from "@/components/layout/mobile-quick-nav";
+import { ThemeEcole } from "@/components/ecole/theme-ecole";
 import { loadFilEcole } from "@/lib/community";
 import { ecoleParSlug } from "@/lib/ecole-serveur";
 import { cheminPageEcole, slugValide } from "@/lib/ecole";
@@ -59,9 +57,9 @@ export default async function FilEcolePage({ params }: Params) {
 
   return (
     <>
+      <ThemeEcole ecole={ecole} />
       <FeedClient items={items} meId={me?.id ?? ""} bunnyLibraryId={FEED_LIBRARY_ID} canModerate={moderation} isGuest={!me} stories={barreStories}
         monEspace={monEspace} marque={{ nom: ecole.nom, lien: cheminPageEcole(ecole.slug), fil: cheminFilEcole(ecole.slug) }} />
-      <MobileQuickNav compact monEspace={monEspace} lang={normLang((await cookies()).get("lang")?.value)} />
     </>
   );
 }

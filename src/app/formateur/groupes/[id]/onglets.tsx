@@ -29,9 +29,9 @@ export function OngletsGroupe({ onglets, initial }: {
           return (
             <button key={o.cle} type="button" role="tab" aria-selected={choisi} aria-controls={`onglet-${o.cle}`} id={`tab-${o.cle}`}
               onClick={() => setActif(o.cle)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition ${choisi ? "border-[#5B16F9] text-[#5B16F9]" : "border-transparent text-gray-500 hover:text-gray-800"}`}>
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition ${choisi ? "border-violet-500 text-violet-500" : "border-transparent text-gray-500 hover:text-gray-800"}`}>
               <Icone size={16} aria-hidden /> {o.titre}
-              {typeof o.compte === "number" ? <span className={`rounded-full px-2 py-0.5 text-[11px] ${choisi ? "bg-[#5B16F9]/10" : "bg-gray-100"}`}>{o.compte}</span> : null}
+              {typeof o.compte === "number" ? <span className={`rounded-full px-2 py-0.5 text-[11px] ${choisi ? "bg-violet-500/10" : "bg-gray-100"}`}>{o.compte}</span> : null}
             </button>
           );
         })}

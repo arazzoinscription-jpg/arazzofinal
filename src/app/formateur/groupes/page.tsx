@@ -63,7 +63,7 @@ export default async function FormateurGroupesPage() {
 
       {/* Création repliée par défaut : la page montre d'abord les groupes. Ouverte d'office s'il n'y en a aucun. */}
       <details className="mb-6 group/creer" open={!groupes.length}>
-        <summary className="list-none inline-flex items-center gap-2 cursor-pointer rounded-xl bg-[#5B16F9] text-white text-sm font-semibold px-4 py-2 hover:bg-[#4a10d0] transition">
+        <summary className="list-none inline-flex items-center gap-2 cursor-pointer rounded-xl bg-violet-500 text-white text-sm font-semibold px-4 py-2 hover:bg-violet-600 transition">
           <Plus size={16} className="transition group-open/creer:rotate-45" aria-hidden /> Nouveau groupe
         </summary>
         <div className="mt-3 max-w-xl"><GroupCreateForm /></div>

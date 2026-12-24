@@ -206,6 +206,26 @@ export const SECTION_SETS: Record<ProVariant, ProSection[]> = {
   patronniste: PATRONNISTE_SECTIONS,
 };
 
+/**
+ * 🎓 24/12 — le menu d'une école partenaire, chez elle : ses cours, SES élèves, son fil, ses gains.
+ * Ce qui est à Arazzo n'y est pas : La Cour, les Actualités partagées avec toutes les élèves d'Arazzo, la « Mise en
+ * vente » dans la boutique d'Arazzo (ses cours se vendent sur SA page dès qu'ils sont publiés) et le Studio (elle fait
+ * ses Reels dans l'OS).
+ */
+const FORMATEUR_ECOLE_SECTIONS: ProSection[] = FORMATEUR_SECTIONS
+  .filter((s) => s.key !== "studio" && s.key !== "shop")
+  .map((s) => s.key !== "community" ? s : {
+    ...s,
+    label: { fr: "Mes élèves", ar: "طالباتي", en: "My students" },
+    items: s.items
+      .filter((i) => i.href !== "/formateur/actualites")
+      .map((i) => i.href !== "/formateur/communaute" ? i : { ...i, label: { fr: "Mon fil", ar: "منشوراتي", en: "My feed" } }),
+  });
+
+export function sectionsPro(variant: ProVariant, ecole = false): ProSection[] {
+  return ecole && variant === "formateur" ? FORMATEUR_ECOLE_SECTIONS : SECTION_SETS[variant];
+}
+
 /** Section active d'après l'URL (la plus spécifique). */
 export function proActiveKey(sections: ProSection[], pathname: string): string {
   const home = sections.find((s) => s.key === "home");
@@ -235,24 +255,24 @@ export const PRO_UI: Record<Lang, {
   navigation: string;
   formateurSpace: string; adminSpace: string; patronnisteSpace: string;
   roleFormateur: string; roleAdmin: string; rolePatronniste: string;
-  studentSpace: string; logout: string; changeSpace: string;
+  studentSpace: string; logout: string; changeSpace: string; monCompte: string;
 }> = {
   fr: {
     navigation: "Navigation",
     formateurSpace: "Espace Formateur", adminSpace: "Espace Admin", patronnisteSpace: "Espace Patronniste",
     roleFormateur: "Formatrice", roleAdmin: "Administratrice", rolePatronniste: "Patronniste",
-    studentSpace: "Mon espace élève", logout: "Déconnexion", changeSpace: "Changer d'espace",
+    studentSpace: "Mon espace élève", logout: "Déconnexion", changeSpace: "Changer d'espace", monCompte: "Mon compte",
   },
   ar: {
     navigation: "التنقّل",
     formateurSpace: "فضاء المدرّب", adminSpace: "فضاء الإدارة", patronnisteSpace: "فضاء الباترونيست",
     roleFormateur: "مدرّبة", roleAdmin: "مديرة", rolePatronniste: "باترونيست",
-    studentSpace: "فضاء الطالبة", logout: "تسجيل الخروج", changeSpace: "تغيير الفضاء",
+    studentSpace: "فضاء الطالبة", logout: "تسجيل الخروج", changeSpace: "تغيير الفضاء", monCompte: "حسابي",
   },
   en: {
     navigation: "Navigation",
     formateurSpace: "Trainer space", adminSpace: "Admin space", patronnisteSpace: "Pattern-maker space",
     roleFormateur: "Trainer", roleAdmin: "Administrator", rolePatronniste: "Pattern maker",
-    studentSpace: "Student space", logout: "Sign out", changeSpace: "Switch space",
+    studentSpace: "Student space", logout: "Sign out", changeSpace: "Switch space", monCompte: "My account",
   },
 };

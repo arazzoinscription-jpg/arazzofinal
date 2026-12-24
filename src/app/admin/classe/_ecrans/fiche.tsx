@@ -52,7 +52,7 @@ function Anneau({ pct }: { pct: number }) {
   return (
     <svg viewBox="0 0 64 64" className="w-16 h-16 flex-shrink-0" role="img" aria-label={`${v} % terminés`}>
       <circle cx="32" cy="32" r={r} fill="none" stroke="#f1f0f7" strokeWidth="7" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="#FE7223" strokeWidth="7" strokeLinecap="round"
+      <circle cx="32" cy="32" r={r} fill="none" stroke="rgb(var(--c-orange-500))" strokeWidth="7" strokeLinecap="round"
         strokeDasharray={`${(v / 100) * tour} ${tour}`} transform="rotate(-90 32 32)" />
       <text x="32" y="36" textAnchor="middle" className="fill-gray-800" style={{ fontSize: 13, fontWeight: 700 }}>{v}%</text>
     </svg>
@@ -113,7 +113,7 @@ export async function EcranFicheClasse({ espace, params, searchParams }: { espac
             <h1 className="font-playfair text-3xl font-bold text-gray-900">{s.nom}</h1>
             <div className="text-sm text-gray-500 break-all">{s.email ?? "E-mail non renseigné"}{s.pseudo ? ` · @${s.pseudo}` : ""}</div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              {s.niveaux.map((n) => <span key={n} className="px-2 py-0.5 rounded-md text-xs font-bold bg-[#5B16F9]/10 text-[#5B16F9]">{n}</span>)}
+              {s.niveaux.map((n) => <span key={n} className="px-2 py-0.5 rounded-md text-xs font-bold bg-violet-500/10 text-violet-500">{n}</span>)}
               <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${style.pastille}`}>
                 <span className={`w-2 h-2 rounded-full ${style.point}`} aria-hidden />{LIBELLE_TEINTE[t]}
               </span>
@@ -124,7 +124,7 @@ export async function EcranFicheClasse({ espace, params, searchParams }: { espac
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href={`${b}/classe`} className={`${boutonRaccourci} bg-gray-100 text-gray-700 hover:bg-gray-200`}><ArrowLeft size={15} /> La classe</Link>
-          <Link href={`${b}/suivi/${s.user_id}`} className={`${boutonRaccourci} bg-[#5B16F9]/10 text-[#5B16F9] hover:bg-[#5B16F9]/15`}><ClipboardList size={15} /> Consulter le suivi complet</Link>
+          <Link href={`${b}/suivi/${s.user_id}`} className={`${boutonRaccourci} bg-violet-500/10 text-violet-500 hover:bg-violet-500/15`}><ClipboardList size={15} /> Consulter le suivi complet</Link>
           <Link href={`/communaute/u/${s.user_id}`} className={`${boutonRaccourci} bg-white border border-gray-200 text-gray-700 hover:bg-gray-50`}><UserRound size={15} /> Profil communauté</Link>
           <a href="#communication" className={`${boutonRaccourci} bg-orange-500 text-white hover:bg-orange-600`}><Send size={15} /> Préparer une communication</a>
           <Link href={`${b}/lives/nouveau`} className={`${boutonRaccourci} bg-white border border-gray-200 text-gray-700 hover:bg-gray-50`}><CalendarPlus size={15} /> Programmer un live</Link>
@@ -157,7 +157,7 @@ export async function EcranFicheClasse({ espace, params, searchParams }: { espac
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-gray-900 truncate">{f.titre}</div>
                   <div className="text-xs text-gray-500 mt-0.5 flex flex-wrap gap-x-3">
-                    {f.niveau ? <span className="font-bold text-[#5B16F9]">{f.niveau}</span> : <span>{f.genre === "ancien_module" ? "Ancien module" : "Autre formation"}</span>}
+                    {f.niveau ? <span className="font-bold text-violet-500">{f.niveau}</span> : <span>{f.genre === "ancien_module" ? "Ancien module" : "Autre formation"}</span>}
                     <span>{f.lecons_faites}/{f.lecons_total} leçons</span>
                     {f.modules_total ? <span>{f.modules_faits}/{f.modules_total} modules</span> : null}
                     <span>inscrite le {dateCourte(f.inscrite_le)}</span>

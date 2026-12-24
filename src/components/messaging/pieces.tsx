@@ -17,12 +17,12 @@ export function LecteurVocal({ url, duree, mine }: { url: string | null; duree: 
     <div className="flex items-center gap-2 min-w-[190px]">
       <button type="button" aria-label={lecture ? "Pause" : "Écouter le message vocal"}
         onClick={() => { const a = audio.current; if (!a) return; if (a.paused) void a.play(); else a.pause(); }}
-        className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${mine ? "bg-white/20 text-white" : "bg-[#6B21C8] text-white"}`}>
+        className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${mine ? "bg-white/20 text-white" : "bg-[color:var(--violet-msg)] text-white"}`}>
         {lecture ? <Pause size={16} /> : <Play size={16} className="ms-0.5" />}
       </button>
       <div className="flex-1 min-w-0">
         <div className={`h-1.5 rounded-full overflow-hidden ${mine ? "bg-white/25" : "bg-violet-100 dark:bg-white/15"}`}>
-          <div className={`h-full ${mine ? "bg-white" : "bg-[#6B21C8]"}`} style={{ width: `${total ? Math.min(100, (pos / total) * 100) : 0}%` }} />
+          <div className={`h-full ${mine ? "bg-white" : "bg-[color:var(--violet-msg)]"}`} style={{ width: `${total ? Math.min(100, (pos / total) * 100) : 0}%` }} />
         </div>
         <div className="mt-1 text-[11px] opacity-75">{dureeLisible(lecture || pos ? pos : total)}</div>
       </div>
@@ -124,7 +124,7 @@ export function BulleVideo({ url, duree }: { url: string | null; duree: number |
         onPlay={() => setLecture(true)} onPause={() => setLecture(false)}
         onEnded={() => { setLecture(false); setPart(0); }}
         onTimeUpdate={(e) => { const d = Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : duree || 1; setPart(e.currentTarget.currentTime / d); }} />
-      <Anneau part={part} couleur="#FE7223" />
+      <Anneau part={part} couleur="rgb(var(--c-orange-500))" />
       {!lecture ? <span className="absolute inset-0 grid place-items-center"><span className="w-12 h-12 rounded-full bg-black/45 text-white grid place-items-center"><Play size={22} className="ms-0.5" /></span></span> : null}
       {duree && !lecture ? <span className="absolute bottom-3 start-1/2 -translate-x-1/2 rounded-full bg-black/55 text-white text-[11px] px-2 py-0.5">{dureeLisible(duree)}</span> : null}
     </button>
@@ -227,7 +227,7 @@ export function EnregistreurVideo({ maxS, onFermer, onEnvoyer, onRefus }: {
       <p className="text-sm text-white/80 text-center">{enCours ? "Parlez, on vous écoute…" : "Placez votre visage dans le cercle, puis touchez le bouton rouge."}</p>
       <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full overflow-hidden bg-black ring-4 ring-white/10">
         <video ref={apercu} muted playsInline autoPlay className={`w-full h-full object-cover ${face ? "-scale-x-100" : ""}`} />
-        <Anneau part={enCours ? (secondes ?? 0) / maxS : 0} couleur="#FE7223" epaisseur={5} />
+        <Anneau part={enCours ? (secondes ?? 0) / maxS : 0} couleur="rgb(var(--c-orange-500))" epaisseur={5} />
       </div>
       <div className="text-lg font-semibold tabular-nums">{dureeLisible(secondes ?? 0)} <span className="text-white/50 text-sm">/ {dureeLisible(maxS)}</span></div>
       {erreur ? <p className="rounded-xl bg-red-500/20 border border-red-400/30 px-3 py-2 text-sm text-center">{erreur}</p> : null}
@@ -235,7 +235,7 @@ export function EnregistreurVideo({ maxS, onFermer, onEnvoyer, onRefus }: {
         <button type="button" onClick={annuler} aria-label="Annuler" className="w-12 h-12 rounded-full bg-white/10 grid place-items-center"><X size={22} /></button>
         {enCours ? (
           <button type="button" onClick={() => rec.current?.r.stop()} aria-label="Arrêter et envoyer la vidéo"
-            className="w-20 h-20 rounded-full bg-[#5B16F9] grid place-items-center text-sm font-bold">Envoyer</button>
+            className="w-20 h-20 rounded-full bg-violet-500 grid place-items-center text-sm font-bold">Envoyer</button>
         ) : (
           <button type="button" onClick={demarrer} aria-label="Commencer l'enregistrement"
             className="w-20 h-20 rounded-full border-4 border-white grid place-items-center"><span className="w-14 h-14 rounded-full bg-red-500" /></button>

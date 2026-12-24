@@ -33,7 +33,7 @@ async function chargerFormatricesEcoles(): Promise<FormatriceEcole[]> {
   return trouvees;
 }
 
-export const formatricesEcoles = unstable_cache(chargerFormatricesEcoles, ["formatrices-ecoles-v1"], { revalidate: 300, tags: ["ecoles"] });
+export const formatricesEcoles = unstable_cache(chargerFormatricesEcoles, ["formatrices-ecoles-v2"], { revalidate: 300, tags: ["ecoles"] });
 
 /** Les cours des écoles : [course_id, compte de l'école]. Gardé 5 minutes, comme la liste des écoles. */
 async function chargerCoursDesEcoles(): Promise<[string, string][]> {
@@ -85,6 +85,14 @@ export async function idsFormatricesEcoles(): Promise<Set<string>> {
 
 export async function ecoleParSlug(slug: string): Promise<FormatriceEcole | null> {
   return (await formatricesEcoles()).find((f) => f.ecole.slug === slug) ?? null;
+}
+
+/** 🎓 24/12 — L'école à qui appartient un cours (null = un cours d'Arazzo). Lu en direct : un diplôme se fait une fois. */
+export async function ecoleDuCours(coursId: string | null | undefined): Promise<Ecole | null> {
+  if (!coursId) return null;
+  const { data } = await createAdminClient().from("courses").select("formateur_id").eq("id", coursId).maybeSingle();
+  const compte = (data as { formateur_id?: string | null } | null)?.formateur_id;
+  return compte ? (await formatricesEcoles()).find((f) => f.id === compte)?.ecole ?? null : null;
 }
 
 /** Les cours d'une formatrice. */

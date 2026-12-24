@@ -10,40 +10,43 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // 🎨 24/12 — violet, orange et cream passent par des variables (globals.css) : une école partenaire a les
+        // SIENNES sur sa page et dans son espace formatrice (lib/identite-ecole.ts). Sans école : celles d'Arazzo.
         // Violet électrique du logo Arazzo (ciseaux + « FORMATION ») — #5B16F9
         violet: {
-          DEFAULT: "#5B16F9",
-          50: "#F1ECFE",
-          100: "#E3D6FE",
-          200: "#C6AEFD",
-          300: "#A37FFB",
-          400: "#7E47FA",
-          500: "#5B16F9",
-          600: "#490FD6",
-          700: "#380BAB",
-          800: "#2A0880",
-          900: "#1C0659",
+          DEFAULT: "rgb(var(--c-violet-500) / <alpha-value>)",
+          50: "rgb(var(--c-violet-50) / <alpha-value>)",
+          100: "rgb(var(--c-violet-100) / <alpha-value>)",
+          200: "rgb(var(--c-violet-200) / <alpha-value>)",
+          300: "rgb(var(--c-violet-300) / <alpha-value>)",
+          400: "rgb(var(--c-violet-400) / <alpha-value>)",
+          500: "rgb(var(--c-violet-500) / <alpha-value>)",
+          600: "rgb(var(--c-violet-600) / <alpha-value>)",
+          700: "rgb(var(--c-violet-700) / <alpha-value>)",
+          800: "rgb(var(--c-violet-800) / <alpha-value>)",
+          900: "rgb(var(--c-violet-900) / <alpha-value>)",
+          950: "rgb(var(--c-violet-950) / <alpha-value>)",
         },
         // Orange vif du logo Arazzo (« RAZZO » + mannequin) — #FE7223
         orange: {
-          DEFAULT: "#FE7223",
-          50: "#FFF2E8",
-          100: "#FFDFC7",
-          200: "#FEBE8C",
-          300: "#FE9D52",
-          400: "#FE8537",
-          500: "#FE7223",
-          600: "#E5590E",
-          700: "#B5470B",
-          800: "#823308",
-          900: "#4D1E04",
+          DEFAULT: "rgb(var(--c-orange-500) / <alpha-value>)",
+          50: "rgb(var(--c-orange-50) / <alpha-value>)",
+          100: "rgb(var(--c-orange-100) / <alpha-value>)",
+          200: "rgb(var(--c-orange-200) / <alpha-value>)",
+          300: "rgb(var(--c-orange-300) / <alpha-value>)",
+          400: "rgb(var(--c-orange-400) / <alpha-value>)",
+          500: "rgb(var(--c-orange-500) / <alpha-value>)",
+          600: "rgb(var(--c-orange-600) / <alpha-value>)",
+          700: "rgb(var(--c-orange-700) / <alpha-value>)",
+          800: "rgb(var(--c-orange-800) / <alpha-value>)",
+          900: "rgb(var(--c-orange-900) / <alpha-value>)",
         },
         cream: {
-          DEFAULT: "#F5F0EB",
-          50: "#FDFCFB",
-          100: "#F5F0EB",
-          200: "#E8DED4",
-          300: "#D6C9BA",
+          DEFAULT: "rgb(var(--c-cream-100) / <alpha-value>)",
+          50: "rgb(var(--c-cream-50) / <alpha-value>)",
+          100: "rgb(var(--c-cream-100) / <alpha-value>)",
+          200: "rgb(var(--c-cream-200) / <alpha-value>)",
+          300: "rgb(var(--c-cream-300) / <alpha-value>)",
         },
         // Teal/pétrole — accent principal du dashboard (inspiré du site de référence)
         teal: {
@@ -80,9 +83,9 @@ const config: Config = {
         // `bg-orange-DEFAULT`). Or tout le code utilise `bg-orange-DEFAULT`,
         // `bg-violet-DEFAULT`, etc. → sans ces alias, ces classes ne produisent
         // AUCUN style (boutons transparents + texte blanc invisibles).
-        "violet-DEFAULT": "#5B16F9",
-        "orange-DEFAULT": "#FE7223",
-        "cream-DEFAULT": "#F5F0EB",
+        "violet-DEFAULT": "rgb(var(--c-violet-500) / <alpha-value>)",
+        "orange-DEFAULT": "rgb(var(--c-orange-500) / <alpha-value>)",
+        "cream-DEFAULT": "rgb(var(--c-cream-100) / <alpha-value>)",
         "teal-DEFAULT": "#247390",
         "blush-DEFAULT": "#E9B8CD",
         "gold-DEFAULT": "#CBA36B",
@@ -123,6 +126,7 @@ const config: Config = {
       },
       fontFamily: {
         playfair: ["var(--font-playfair)", "Playfair Display", "serif"],
+        ecole: ["var(--font-ecole, var(--font-playfair))", "serif"],
         dm: ["var(--font-dm)", "DM Sans", "sans-serif"],
       },
       backgroundImage: {

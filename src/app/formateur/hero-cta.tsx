@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Video, ShieldCheck, Lock, ArrowUpRight, Play, BookOpen } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
+import { LogoEcole } from "@/components/ecole/logo-ecole";
 
 /**
  * CTA hero de l'espace formatrice : « Filmez vos cours, restez protégée ».
  * Met en avant l'upload vidéo (Bunny Stream) + la protection du contenu
  * (streaming sécurisé, anti-téléchargement). Univers atelier Arazzo.
  */
-export function FormateurHeroCTA() {
+export function FormateurHeroCTA({ ecole = null }: { ecole?: { nom: string; logo_url: string | null } | null }) {
   return (
     <Reveal animation="up">
       <section className="relative overflow-hidden rounded-3xl border border-cream-200 dark:border-white/10 bg-gradient-to-br from-cream-50 via-white to-cream-100/60 dark:from-white/[0.05] dark:via-white/[0.03] dark:to-white/[0.02] shadow-[0_28px_64px_-34px_rgba(43,18,69,0.5)] mb-6">
@@ -96,10 +97,10 @@ export function FormateurHeroCTA() {
               {/* pied lecteur */}
               <div className="flex items-center justify-between px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
-                  <img src="/images/arazzo-icon.png" alt="" className="w-6 h-6 rounded-md" />
-                  <span className="text-white/90 text-xs font-semibold">Leçon 1 · Le patron de base</span>
+                  {ecole ? <LogoEcole ecole={ecole} className="w-6 h-6 rounded-md p-0.5 text-xs" /> : <img src="/images/arazzo-icon.png" alt="" className="w-6 h-6 rounded-md" />}
+                  <span className="text-white/90 text-xs font-semibold">{ecole ? "Leçon 1" : "Leçon 1 · Le patron de base"}</span>
                 </div>
-                <span className="text-[9px] font-mono text-white/40">ARAZZO</span>
+                <span className="text-[9px] font-mono text-white/40 uppercase truncate">{ecole?.nom ?? "ARAZZO"}</span>
               </div>
             </div>
           </div>

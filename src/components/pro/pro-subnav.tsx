@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { proActiveKey, proActiveItem, SECTION_SETS, type ProVariant, type Lang } from "./pro-data";
+import { proActiveKey, proActiveItem, sectionsPro, type ProVariant, type Lang } from "./pro-data";
 
 const MotionLink = motion.create(Link);
 
 /** Menu horizontal : onglets des sous-pages de la section active. */
 export function ProSubnav({
-  variant, lang = "fr",
+  variant, lang = "fr", ecole = false,
 }: {
-  variant: ProVariant; lang?: Lang;
+  variant: ProVariant; lang?: Lang; ecole?: boolean;
 }) {
   const pathname = usePathname();
-  const sections = SECTION_SETS[variant];
+  const sections = sectionsPro(variant, ecole);
   const key = proActiveKey(sections, pathname);
   const section = sections.find((s) => s.key === key);
   if (!section || section.items.length === 0) return null;

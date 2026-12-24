@@ -3,7 +3,38 @@
 @tailwind utilities;
 
 :root {
+  /* 🎨 24/12 — les couleurs du site en « R V B » (tailwind.config.ts) ; une école partenaire les remplace par les siennes. */
+  --c-violet-50: 241 236 254;
+  --c-violet-100: 227 214 254;
+  --c-violet-200: 198 174 253;
+  --c-violet-300: 163 127 251;
+  --c-violet-400: 126 71 250;
+  --c-violet-500: 91 22 249;
+  --c-violet-600: 73 15 214;
+  --c-violet-700: 56 11 171;
+  --c-violet-800: 42 8 128;
+  --c-violet-900: 28 6 89;
+  --c-violet-950: 46 16 101;
+  --c-orange-50: 255 242 232;
+  --c-orange-100: 255 223 199;
+  --c-orange-200: 254 190 140;
+  --c-orange-300: 254 157 82;
+  --c-orange-400: 254 133 55;
+  --c-orange-500: 254 114 35;
+  --c-orange-600: 229 89 14;
+  --c-orange-700: 181 71 11;
+  --c-orange-800: 130 51 8;
+  --c-orange-900: 77 30 4;
+  --c-cream-50: 253 252 251;
+  --c-cream-100: 245 240 235;
+  --c-cream-200: 232 222 212;
+  --c-cream-300: 214 201 186;
+
   --violet: #4b3bc7;
+  --violet-clair: #7c5fd6;
+  --rose-vif: #c96fa0;
+  --violet-msg: #6b21c8;        /* la messagerie */
+  --violet-msg-fonce: #5a1bb0;
   --orange: #e07840;
   --cream: #f5f0eb;
   --blush: #e9b8cd;     /* rose poudré */
@@ -65,7 +96,7 @@ html {
 
 body {
   font-family: var(--font-dm), "DM Sans", sans-serif;
-  background-color: #f5f0eb;
+  background-color: rgb(var(--c-cream-100));
   color: #1a1a2e;
   -webkit-font-smoothing: antialiased;
 }
@@ -174,11 +205,11 @@ p {
 
 /* ── Scrollbar élégante ─────────────────────────────────────── */
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #f5f0eb; }
+::-webkit-scrollbar-track { background: var(--cream); }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(#4b3bc7, #e07840);
+  background: linear-gradient(var(--violet), var(--orange));
   border-radius: 10px;
-  border: 2px solid #f5f0eb;
+  border: 2px solid var(--cream);
 }
 
 /* ── Animations ─────────────────────────────────────────────── */
@@ -245,19 +276,19 @@ p {
 
   /* Texte dégradé féminin violet → orange → rose */
   .text-gradient {
-    background-image: linear-gradient(110deg, #4b3bc7, #7c5fd6, #e07840);
+    background-image: linear-gradient(110deg, var(--violet), var(--violet-clair), var(--orange));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .text-gradient-rose {
-    background-image: linear-gradient(110deg, #4b3bc7, #c96fa0, #e07840);
+    background-image: linear-gradient(110deg, var(--violet), var(--rose-vif), var(--orange));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .text-shimmer {
-    background: linear-gradient(110deg, #4b3bc7 20%, #e9b8cd 40%, #e07840 60%, #4b3bc7 80%);
+    background: linear-gradient(110deg, var(--violet) 20%, var(--blush) 40%, var(--orange) 60%, var(--violet) 80%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;

@@ -10,11 +10,25 @@
 //
 // Module PUR (aucun import serveur) : testé dans ecole.test.ts.
 
+export type PolicesEcole = {
+  titre: string | null;
+  texte: string | null;
+  arabe: string | null;
+  /** Le titre est une écriture « à la main » (Great Vibes…) : belle en grand, illisible en petit. */
+  manuscrite: boolean;
+};
+
 export type Ecole = {
   slug: string;
   nom: string;
   logo_url: string | null;
+  /** Sa couleur principale (boutons, menu). */
   couleur: string | null;
+  /** 🎨 24/12 — le reste de son identité (kit de l'OS) : 2e couleur, fond, encre des titres, polices. */
+  couleur2: string | null;
+  fond: string | null;
+  encre: string | null;
+  polices: PolicesEcole | null;
   /** L'adresse du site de l'école créé avec l'OS (vitrine), s'il existe. */
   site: string | null;
 };
@@ -49,6 +63,17 @@ function adresseSure(v: unknown): string | null {
   }
 }
 
+const POLICE = /^[A-Za-z0-9][A-Za-z0-9 ]{1,39}$/;
+const couleurSure = (v: unknown): string | null => (typeof v === "string" && COULEUR.test(v) ? v : null);
+const policeSure = (v: unknown): string | null => (typeof v === "string" && POLICE.test(v) ? v : null);
+
+function lirePolices(v: unknown): PolicesEcole | null {
+  if (!v || typeof v !== "object") return null;
+  const p = v as Record<string, unknown>;
+  const lues = { titre: policeSure(p.titre), texte: policeSure(p.texte), arabe: policeSure(p.arabe) };
+  return lues.titre || lues.texte || lues.arabe ? { ...lues, manuscrite: p.manuscrite === true } : null;
+}
+
 /** L'école d'un compte, lue dans son app_metadata (null = pas une école : équipe Arazzo, élève…). */
 export function lireEcole(appMetadata: unknown): Ecole | null {
   const brut = (appMetadata as { ecole?: unknown } | null | undefined)?.ecole;
@@ -61,7 +86,11 @@ export function lireEcole(appMetadata: unknown): Ecole | null {
     slug,
     nom,
     logo_url: adresseSure(e.logo_url),
-    couleur: typeof e.couleur === "string" && COULEUR.test(e.couleur) ? e.couleur : null,
+    couleur: couleurSure(e.couleur),
+    couleur2: couleurSure(e.couleur2),
+    fond: couleurSure(e.fond),
+    encre: couleurSure(e.encre),
+    polices: lirePolices(e.polices),
     site: adresseSure(e.site),
   };
 }
@@ -91,4 +120,9 @@ export function coursAutorises(demandes: readonly string[], siens: ReadonlySet<s
 
 export function cheminPageEcole(slug: string): string {
   return `/ecole/${slug}`;
+}
+
+/** 🔑 24/12 — La connexion de l'école : son logo, ses couleurs, un e-mail et un mot de passe. Rien d'autre. */
+export function cheminConnexionEcole(slug: string): string {
+  return `/ecole/${slug}/connexion`;
 }

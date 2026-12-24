@@ -36,7 +36,10 @@ export function CourseCard({
   slug,
   rating,
   studentsCount,
+  repere = "✂",
 }: {
+  /** Le dessin quand la formation n'a pas d'image (les ciseaux sont ceux d'Arazzo). */
+  repere?: string;
   title: string;
   titleAr?: string;
   thumbnail?: string;
@@ -71,7 +74,7 @@ export function CourseCard({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-cream-300 dark:text-white/20 text-5xl" aria-hidden>
-              ✂
+              {repere}
             </div>
           )}
           {/* Scrim léger pour ancrer le badge */}

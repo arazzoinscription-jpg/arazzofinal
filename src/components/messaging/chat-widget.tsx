@@ -297,7 +297,7 @@ export function ChatWidget() {
       <button
         onClick={() => (open ? setOpen(false) : openWidget())}
         aria-label="Messagerie"
-        className="fixed z-40 bottom-24 lg:bottom-6 end-4 lg:end-6 flex items-center justify-center w-14 h-14 rounded-full bg-[#6B21C8] text-white shadow-lg shadow-black/20 hover:scale-105 hover:bg-[#5a1bb0] transition-transform"
+        className="fixed z-40 bottom-24 lg:bottom-6 end-4 lg:end-6 flex items-center justify-center w-14 h-14 rounded-full bg-[color:var(--violet-msg)] text-white shadow-lg shadow-black/20 hover:scale-105 hover:bg-[color:var(--violet-msg-fonce)] transition-transform"
       >
         {open ? <X size={24} /> : <MessageSquare size={24} />}
         {!open && unread > 0 && (
@@ -308,7 +308,7 @@ export function ChatWidget() {
       {open && (
         <div className="fixed z-50 bottom-40 lg:bottom-24 end-4 lg:end-6 w-[calc(100vw-2rem)] sm:w-96 h-[70vh] sm:h-[560px] max-h-[70vh] bg-white dark:bg-[#15102b] rounded-2xl shadow-2xl border border-cream-200 dark:border-white/10 flex flex-col overflow-hidden">
           {/* En-tête */}
-          <div className="flex items-center gap-2 px-4 py-3 bg-[#6B21C8] text-white shrink-0">
+          <div className="flex items-center gap-2 px-4 py-3 bg-[color:var(--violet-msg)] text-white shrink-0">
             {view === "conv" || view === "contacts" ? (
               <button onClick={() => { setView("list"); setActive(null); }} className="hover:opacity-80"><ArrowLeft size={20} /></button>
             ) : null}
@@ -364,7 +364,7 @@ export function ChatWidget() {
                     <div className="relative">
                       <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
                       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une personne…"
-                        className="w-full ps-9 pe-3 py-2 rounded-xl border border-gray-200 dark:border-white/15 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[#6B21C8]/40" />
+                        className="w-full ps-9 pe-3 py-2 rounded-xl border border-gray-200 dark:border-white/15 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--violet-msg)]/40" />
                     </div>
                   </div>
                 )}
@@ -395,7 +395,7 @@ export function ChatWidget() {
                     <p className="text-center text-gray-400 text-sm mt-6">Démarrez la conversation 👋</p>
                   ) : messages.map((m) => (
                     <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                      <div className={m.piece?.kind === "video" && !m.body ? "max-w-[78%]" : `max-w-[78%] ${m.piece?.kind === "image" ? "p-1" : "px-3 py-2"} rounded-2xl text-sm ${m.mine ? "bg-[#6B21C8] text-white rounded-ee-sm" : "bg-white dark:bg-white/10 text-gray-800 dark:text-white border border-cream-200 dark:border-white/10 rounded-es-sm"}`}>
+                      <div className={m.piece?.kind === "video" && !m.body ? "max-w-[78%]" : `max-w-[78%] ${m.piece?.kind === "image" ? "p-1" : "px-3 py-2"} rounded-2xl text-sm ${m.mine ? "bg-[color:var(--violet-msg)] text-white rounded-ee-sm" : "bg-white dark:bg-white/10 text-gray-800 dark:text-white border border-cream-200 dark:border-white/10 rounded-es-sm"}`}>
                         {m.piece?.kind === "image" ? (
                           m.piece.url ? (
                             <button type="button" onClick={() => setPhoto(m.piece!.url)} aria-label="Voir la photo en grand" className="block">
@@ -422,29 +422,29 @@ export function ChatWidget() {
                       Enregistrement… {dureeLisible(enreg.secondes)} <span className="text-xs text-gray-400">/ {dureeLisible(AUDIO_MAX_S)}</span>
                     </span>
                     <button type="button" onClick={() => arreterVocal(false)} aria-label="Envoyer le message vocal"
-                      className="w-10 h-10 rounded-full bg-[#6B21C8] text-white grid place-items-center hover:bg-[#5a1bb0] shrink-0"><Send size={17} /></button>
+                      className="w-10 h-10 rounded-full bg-[color:var(--violet-msg)] text-white grid place-items-center hover:bg-[color:var(--violet-msg-fonce)] shrink-0"><Send size={17} /></button>
                   </div>
                 ) : (
                   <div className="p-2.5 border-t border-cream-200 dark:border-white/10 flex items-end gap-1.5 shrink-0">
                     <input ref={champPhoto} type="file" accept="image/*" className="hidden" onChange={(e) => { void choisirPhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
                     <input ref={champVideoTel} type="file" accept="video/*" capture="user" className="hidden" onChange={(e) => videoDuTelephone(e.target.files?.[0] ?? null)} />
                     <button type="button" onClick={() => champPhoto.current?.click()} disabled={pending} aria-label="Envoyer une photo"
-                      className="w-10 h-10 rounded-full grid place-items-center text-[#6B21C8] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-white/10 disabled:opacity-50 shrink-0"><ImageIcon size={19} /></button>
+                      className="w-10 h-10 rounded-full grid place-items-center text-[color:var(--violet-msg)] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-white/10 disabled:opacity-50 shrink-0"><ImageIcon size={19} /></button>
                     <button type="button" onClick={() => void ouvrirCamera()} disabled={pending} aria-label="Enregistrer une vidéo (1 minute)"
-                      className="w-10 h-10 rounded-full grid place-items-center text-[#6B21C8] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-white/10 disabled:opacity-50 shrink-0"><Video size={20} /></button>
+                      className="w-10 h-10 rounded-full grid place-items-center text-[color:var(--violet-msg)] dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-white/10 disabled:opacity-50 shrink-0"><Video size={20} /></button>
                     <textarea
                       value={text} onChange={(e) => setText(e.target.value)} rows={1}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                       placeholder="Votre message…"
-                      className="flex-1 resize-none max-h-24 rounded-xl border border-gray-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B21C8]/40" />
+                      className="flex-1 resize-none max-h-24 rounded-xl border border-gray-200 dark:border-white/15 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--violet-msg)]/40" />
                     {text.trim() ? (
                       <button onClick={send} disabled={pending} aria-label="Envoyer"
-                        className="w-10 h-10 rounded-full bg-[#6B21C8] text-white grid place-items-center hover:bg-[#5a1bb0] disabled:opacity-50 shrink-0">
+                        className="w-10 h-10 rounded-full bg-[color:var(--violet-msg)] text-white grid place-items-center hover:bg-[color:var(--violet-msg-fonce)] disabled:opacity-50 shrink-0">
                         {pending ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} />}
                       </button>
                     ) : (
                       <button type="button" onClick={() => void demarrerVocal()} disabled={pending} aria-label="Enregistrer un message vocal"
-                        className="w-10 h-10 rounded-full bg-[#6B21C8] text-white grid place-items-center hover:bg-[#5a1bb0] disabled:opacity-50 shrink-0">
+                        className="w-10 h-10 rounded-full bg-[color:var(--violet-msg)] text-white grid place-items-center hover:bg-[color:var(--violet-msg-fonce)] disabled:opacity-50 shrink-0">
                         {pending ? <Loader2 size={17} className="animate-spin" /> : <Mic size={18} />}
                       </button>
                     )}

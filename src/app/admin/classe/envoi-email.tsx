@@ -62,7 +62,7 @@ export function EnvoiEmail({ base, cible, libelleCible, message, serviceEmail }:
 
   const r = apercu?.ok ? apercu : null;
   const peutEnvoyer = Boolean(r && r.serviceConfigure && r.resume.envoyables > 0 && r.resume.envoyables <= r.limite && confirme && etape !== "declenche");
-  const champ = "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B16F9]/30";
+  const champ = "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30";
 
   return (
     <div className="space-y-3">
@@ -104,7 +104,7 @@ export function EnvoiEmail({ base, cible, libelleCible, message, serviceEmail }:
             <span>Je confirme l&apos;envoi de <b>{r.resume.envoyables}</b> e-mail(s) avec cet objet et ce message.</span>
           </label>
           <button type="button" onClick={envoyer} disabled={!peutEnvoyer}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#5B16F9] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4a10d0] disabled:opacity-40 disabled:cursor-not-allowed">
+            className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed">
             {etape === "confirme" ? <MailCheck size={16} aria-hidden /> : <Send size={16} aria-hidden />} 2. Envoyer
           </button>
           {!r.serviceConfigure ? <div className="text-xs text-amber-800">Envoi impossible : service e-mail non configuré.</div> : null}

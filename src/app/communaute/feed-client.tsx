@@ -644,7 +644,7 @@ function Slide({
           </span>
         )}
         {item.defi ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-400/90 text-[#2A0880] px-2 py-0.5 rounded-full mb-2 max-w-[70%] align-top">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-400/90 text-violet-800 px-2 py-0.5 rounded-full mb-2 max-w-[70%] align-top">
             <Trophy size={12} className="shrink-0" aria-hidden /><span className="truncate">Défi : {item.defi}</span>
           </span>
         ) : null}
@@ -827,7 +827,7 @@ function CommentSheet({ postId, onClose }: { postId: string; onClose: () => void
                   className="w-10 h-10 grid place-items-center rounded-full bg-orange-DEFAULT text-white disabled:opacity-50"><Send size={18} /></button>
               ) : (
                 <button type="button" onClick={() => void demarrerVocal()} disabled={isPending} aria-label="Commentaire vocal (1 minute au plus)"
-                  className="w-10 h-10 grid place-items-center rounded-full bg-[#5B16F9] text-white disabled:opacity-50"><Mic size={18} /></button>
+                  className="w-10 h-10 grid place-items-center rounded-full bg-violet-500 text-white disabled:opacity-50"><Mic size={18} /></button>
               )}
             </>
           )}

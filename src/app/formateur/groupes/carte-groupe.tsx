@@ -7,7 +7,7 @@ import { DeleteGroupButton } from "./delete-group-button";
 
 /** Bandeaux de couleur (sans photo de couverture) : un par groupe, stable d'une visite à l'autre. */
 export const BANDEAUX = [
-  "from-[#2A0880] via-[#3f10c2] to-[#5B16F9]",
+  "from-violet-800 via-violet-600 to-violet-500",
   "from-orange-500 via-orange-400 to-amber-300",
   "from-emerald-600 via-emerald-500 to-teal-400",
   "from-rose-500 via-pink-500 to-fuchsia-500",
@@ -39,7 +39,7 @@ export function CarteGroupe({ g, membres, peutSupprimer, inscription }: {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={g.couverture} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : null}
-        <span className="absolute left-4 -bottom-5 w-11 h-11 rounded-xl bg-white shadow-md flex items-center justify-center font-playfair text-xl font-bold text-[#5B16F9]" aria-hidden>
+        <span className="absolute left-4 -bottom-5 w-11 h-11 rounded-xl bg-white shadow-md flex items-center justify-center font-playfair text-xl font-bold text-violet-500" aria-hidden>
           {(g.nom.trim()[0] ?? "G").toUpperCase()}
         </span>
         {peutSupprimer ? <span className="absolute top-2 right-2 rounded-lg bg-white/90 px-2 py-0.5 shadow-sm"><DeleteGroupButton id={g.id} /></span> : null}
@@ -78,7 +78,7 @@ export function CarteGroupe({ g, membres, peutSupprimer, inscription }: {
         ) : null}
 
         <div className="mt-auto pt-4 grid grid-cols-2 gap-2">
-          <Link href={`/formateur/classe?groupe=${g.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5B16F9] text-white text-xs font-semibold px-3 py-2 hover:bg-[#4a10d0] transition">
+          <Link href={`/formateur/classe?groupe=${g.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold px-3 py-2 hover:bg-violet-600 transition">
             <School size={14} aria-hidden /> Classe
           </Link>
           <Link href={`/formateur/groupes/${g.id}`} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-orange-DEFAULT text-white text-xs font-semibold px-3 py-2 hover:bg-orange-600 transition">

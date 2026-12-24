@@ -8,7 +8,7 @@ import { jouerCloche } from "@/components/cloche/son-cloche";
 import { annulerClocheAction, apercuClocheAction, creerClocheAction, listerClochesAction, type ClocheVue } from "./cloche-actions";
 import { Etapes } from "./etapes";
 
-const champ = "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B16F9]/30";
+const champ = "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500/30";
 const LIBELLE_ETAT: Record<ClocheVue["etat"], { texte: string; classe: string }> = {
   programmee: { texte: "Programmée", classe: "bg-violet-50 text-violet-700" },
   envoyee: { texte: "Sonnée", classe: "bg-emerald-50 text-emerald-700" },
@@ -86,7 +86,7 @@ export function PanneauCloche({ base, niveau, groupes, groupeCourant }: {
     void recharger();
   }
 
-  const puce = (actif: boolean) => `rounded-full border px-3 py-1.5 text-xs font-semibold ${actif ? "bg-[#5B16F9] border-[#5B16F9] text-white" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`;
+  const puce = (actif: boolean) => `rounded-full border px-3 py-1.5 text-xs font-semibold ${actif ? "bg-violet-500 border-violet-500 text-white" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -138,7 +138,7 @@ export function PanneauCloche({ base, niveau, groupes, groupeCourant }: {
               </span>
             </label>
             <button type="button" onClick={sonner} disabled={!confirme || etape === "declenche"}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#5B16F9] to-[#FE7223] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed">
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-violet-500 to-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed">
               <BellRing size={16} aria-hidden /> {quand === "maintenant" ? "Faire sonner la cloche" : "Programmer la cloche"}
             </button>
           </div>

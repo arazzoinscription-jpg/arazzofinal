@@ -7,10 +7,11 @@ import Link from "next/link";
 import { Menu, X, LogOut } from "lucide-react";
 import { ProNavFull } from "./pro-nav-full";
 import { PRO_UI, type ProVariant, type Lang } from "./pro-data";
+import { MarqueEcole, type EcoleMenu } from "@/components/ecole/marque-ecole";
 
 /** Bouton hamburger + drawer latéral pour les espaces pro (mobile uniquement). */
 export function ProMobileNav({
-  variant, nom, avatarUrl, roleLabel, lang, brand,
+  variant, nom, avatarUrl, roleLabel, lang, brand, ecole = null,
 }: {
   variant: ProVariant;
   nom: string | null;
@@ -18,6 +19,7 @@ export function ProMobileNav({
   roleLabel: string;
   lang: Lang;
   brand: string;
+  ecole?: EcoleMenu | null;
 }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -37,7 +39,7 @@ export function ProMobileNav({
     (
       <div className="lg:hidden fixed inset-0 z-[100]">
         <div onClick={() => setOpen(false)} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <aside className="absolute inset-y-0 start-0 w-[86vw] max-w-[340px] flex flex-col bg-gradient-to-b from-violet-800 to-violet-900 shadow-2xl">
+          <aside className={`absolute inset-y-0 start-0 w-[86vw] max-w-[340px] flex flex-col bg-gradient-to-b shadow-2xl ${ecole ? "from-orange-800 to-orange-900" : "from-violet-800 to-violet-900"}`}>
             <button
               onClick={() => setOpen(false)}
               aria-label="Fermer"
@@ -48,6 +50,7 @@ export function ProMobileNav({
 
             {/* Logo */}
             <div className="px-5 py-5 border-b border-white/10">
+              {ecole ? <MarqueEcole ecole={ecole} sous={brand} /> : (
               <Link href="/" className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-xl bg-orange-DEFAULT/90 flex items-center justify-center text-white text-lg">✂️</span>
                 <div>
@@ -55,6 +58,7 @@ export function ProMobileNav({
                   <div className="font-playfair italic text-orange-300 text-xs">{brand}</div>
                 </div>
               </Link>
+              )}
             </div>
 
             {/* Carte utilisateur */}
@@ -74,7 +78,7 @@ export function ProMobileNav({
               </div>
             </div>
 
-            <ProNavFull variant={variant} lang={lang} />
+            <ProNavFull variant={variant} lang={lang} ecole={Boolean(ecole)} />
 
             <div className="p-3 border-t border-white/10">
               <form action="/api/auth/signout" method="POST">

@@ -4,19 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { UserRound } from "lucide-react";
-import { proActiveKey, PRO_UI, SECTION_SETS, type ProVariant, type Lang } from "./pro-data";
+import { proActiveKey, PRO_UI, sectionsPro, type ProVariant, type Lang } from "./pro-data";
 
 const MotionLink = motion.create(Link);
 const hover = { whileHover: { x: -4 }, transition: { duration: 0.2 } };
 
 /** Menu vertical : grandes sections de l'espace pro (le détail va dans le menu horizontal). */
 export function ProSidebar({
-  variant, lang = "fr",
+  variant, lang = "fr", ecole = false,
 }: {
   variant: ProVariant; lang?: Lang;
+  /** 🎓 24/12 — une école partenaire : « Mon compte » à la place de « Mon espace élève » (elle n'en a pas). */
+  ecole?: boolean;
 }) {
   const pathname = usePathname();
-  const sections = SECTION_SETS[variant];
+  const sections = sectionsPro(variant, ecole);
   const active = proActiveKey(sections, pathname);
   const ui = PRO_UI[lang];
 
@@ -47,12 +49,12 @@ export function ProSidebar({
       {variant !== "admin" && (
         <div className="pt-4 mt-3 border-t border-white/10">
           <MotionLink
-            href="/dashboard"
+            href={ecole ? "/formateur/compte" : "/dashboard"}
             {...hover}
-            title={ui.studentSpace}
+            title={ecole ? ui.monCompte : ui.studentSpace}
             className="nav-center flex items-center gap-3 px-3.5 py-3 rounded-xl text-[15px] font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <UserRound size={20} className="flex-shrink-0" /> <span className="nav-label truncate">{ui.studentSpace}</span>
+            <UserRound size={20} className="flex-shrink-0" /> <span className="nav-label truncate">{ecole ? ui.monCompte : ui.studentSpace}</span>
           </MotionLink>
         </div>
       )}

@@ -119,7 +119,7 @@ export function EcouteCloche({ userId }: { userId: string | null }) {
 
   if (!cloche) return null;
   return (
-    <div role="alert" className="fixed z-[70] top-[max(12px,env(safe-area-inset-top))] inset-x-3 sm:inset-x-auto sm:start-1/2 sm:-translate-x-1/2 sm:w-[420px] rounded-3xl bg-gradient-to-br from-[#5B16F9] to-[#FE7223] text-white shadow-2xl p-4">
+    <div role="alert" className="fixed z-[70] top-[max(12px,env(safe-area-inset-top))] inset-x-3 sm:inset-x-auto sm:start-1/2 sm:-translate-x-1/2 sm:w-[420px] rounded-3xl bg-gradient-to-br from-violet-500 to-orange-500 text-white shadow-2xl p-4">
       <style>{"@keyframes az-cloche{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}.az-cloche{animation:az-cloche 1.05s ease-in-out 3;transform-origin:50% 8%}@media (prefers-reduced-motion:reduce){.az-cloche{animation:none}}"}</style>
       <div className="flex items-start gap-3">
         <span className="az-cloche w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0" aria-hidden><Bell size={26} /></span>
@@ -127,7 +127,7 @@ export function EcouteCloche({ userId }: { userId: string | null }) {
           <p className="text-xs uppercase tracking-wide text-white/80 font-semibold">Cloche de la classe</p>
           <p className="font-playfair text-lg font-bold leading-tight">{cloche.titre}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Link href="/dashboard/classe" onClick={() => setCloche(null)} className="rounded-xl bg-white text-[#2A0880] px-3 py-1.5 text-xs font-semibold">Aller à Ma classe</Link>
+            <Link href="/dashboard/classe" onClick={() => setCloche(null)} className="rounded-xl bg-white text-violet-800 px-3 py-1.5 text-xs font-semibold">Aller à Ma classe</Link>
             {sonBloque ? (
               <button type="button" onClick={() => { void jouerCloche(3).then((ok) => setSonBloque(!ok)); }} className="rounded-xl bg-white/20 border border-white/60 px-3 py-1.5 text-xs font-bold animate-pulse">🔔 Touchez pour entendre la cloche</button>
             ) : null}
